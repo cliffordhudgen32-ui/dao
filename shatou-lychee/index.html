@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>沙头迟熟荔枝 - 广西梧州沙头镇特产</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* ========== Reset & Base ========== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; font-size: 16px; }
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            color: #2d2d2d;
+            background: #faf9f6;
+            overflow-x: hidden;
+        }
+
+        /* ========== Scrollbar ========== */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #c0392b, #e74c3c); border-radius: 4px; }
+
+        /* ========== Navigation ========== */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 3rem;
+            background: rgba(26, 26, 26, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.4s ease;
+        }
+        .navbar.scrolled {
+            padding: 0.6rem 3rem;
+            background: rgba(26, 26, 26, 0.95);
+        }
+        .nav-logo {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.5rem; font-weight: 700;
+            color: #e74c3c;
+            text-decoration: none;
+            letter-spacing: 2px;
+        }
+        .nav-logo span { color: #fff; }
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+        .nav-links a {
+            color: rgba(255,255,255,0.75); text-decoration: none;
+            font-size: 0.9rem; font-weight: 400; letter-spacing: 1px;
+            transition: color 0.3s; position: relative;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -4px; left: 0;
+            width: 0; height: 2px; background: #e74c3c;
+            transition: width 0.3s;
+        }
+        .nav-links a:hover { color: #fff; }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* ========== Hero Section ========== */
+        .hero {
+            position: relative; height: 100vh; min-height: 700px;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background:
+                linear-gradient(135deg, rgba(15,15,15,0.7) 0%, rgba(139,0,0,0.3) 50%, rgba(15,15,15,0.8) 100%),
+                url('https://images.unsplash.com/photo-1597714026720-8f74c62310ba?w=1920&q=80') center/cover no-repeat;
+            transform: scale(1.1);
+            animation: heroZoom 20s ease-in-out infinite alternate;
+        }
+        @keyframes heroZoom {
+            0% { transform: scale(1.1); }
+            100% { transform: scale(1.0); }
+        }
+        .hero-particles {
+            position: absolute; inset: 0; pointer-events: none;
+        }
+        .particle {
+            position: absolute; border-radius: 50%;
+            background: radial-gradient(circle, rgba(231,76,60,0.6), transparent);
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+        }
+        .hero-content {
+            position: relative; z-index: 2; text-align: center;
+            max-width: 900px; padding: 0 2rem;
+        }
+        .hero-badge {
+            display: inline-block; padding: 0.5rem 1.5rem;
+            border: 1px solid rgba(231,76,60,0.5); border-radius: 50px;
+            color: #e74c3c; font-size: 0.85rem; letter-spacing: 3px;
+            margin-bottom: 2rem; text-transform: uppercase;
+            animation: fadeInDown 1s 0.2s both;
+        }
+        .hero-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 900; color: #fff;
+            line-height: 1.2; margin-bottom: 1.5rem;
+            animation: fadeInUp 1s 0.4s both;
+        }
+        .hero-title .highlight {
+            background: linear-gradient(135deg, #e74c3c, #f39c12);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            color: rgba(255,255,255,0.7); font-weight: 300;
+            line-height: 1.8; margin-bottom: 3rem;
+            animation: fadeInUp 1s 0.6s both;
+        }
+        .hero-btns {
+            display: flex; gap: 1.5rem; justify-content: center;
+            animation: fadeInUp 1s 0.8s both;
+        }
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 1rem 2.5rem; border-radius: 50px;
+            font-size: 1rem; font-weight: 500; letter-spacing: 1px;
+            text-decoration: none; cursor: pointer; border: none;
+            transition: all 0.4s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            color: #fff;
+            box-shadow: 0 10px 40px rgba(231,76,60,0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(231,76,60,0.5);
+        }
+        .btn-outline {
+            background: transparent; color: #fff;
+            border: 1.5px solid rgba(255,255,255,0.3);
+        }
+        .btn-outline:hover {
+            border-color: #e74c3c; color: #e74c3c;
+            transform: translateY(-3px);
+        }
+        .hero-scroll {
+            position: absolute; bottom: 3rem; left: 50%;
+            transform: translateX(-50%); z-index: 2;
+            display: flex; flex-direction: column; align-items: center;
+            gap: 0.5rem; color: rgba(255,255,255,0.5);
+            font-size: 0.75rem; letter-spacing: 2px;
+            animation: fadeInUp 1s 1s both;
+        }
+        .scroll-line {
+            width: 1px; height: 40px;
+            background: linear-gradient(to bottom, rgba(231,76,60,0.8), transparent);
+            animation: scrollPulse 2s ease-in-out infinite;
+        }
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 0.3; transform: scaleY(0.5); }
+            50% { opacity: 1; transform: scaleY(1); }
+        }
+
+        /* ========== Section Common ========== */
+        section { padding: 7rem 2rem; }
+        .section-header {
+            text-align: center; max-width: 700px; margin: 0 auto 4rem;
+        }
+        .section-tag {
+            display: inline-block; color: #e74c3c;
+            font-size: 0.8rem; letter-spacing: 4px;
+            text-transform: uppercase; margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        .section-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+            font-weight: 700; color: #1a1a1a;
+            line-height: 1.3; margin-bottom: 1rem;
+        }
+        .section-desc {
+            font-size: 1.05rem; color: #666; line-height: 1.8;
+            font-weight: 300;
+        }
+
+        /* ========== About Section ========== */
+        .about {
+            background: #fff;
+            position: relative;
+        }
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem; align-items: center;
+            max-width: 1200px; margin: 0 auto;
+        }
+        .about-img-wrap {
+            position: relative; border-radius: 20px; overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.1);
+        }
+        .about-img-wrap::before {
+            content: ''; position: absolute; inset: 0;
+            border: 2px solid rgba(231,76,60,0.2); border-radius: 20px;
+            z-index: 1; pointer-events: none;
+        }
+        .about-img-wrap img {
+            width: 100%; height: 500px; object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+        .about-img-wrap:hover img { transform: scale(1.05); }
+        .about-text h2 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 2.2rem; font-weight: 700;
+            margin-bottom: 1.5rem; color: #1a1a1a;
+        }
+        .about-text p {
+            font-size: 1.05rem; line-height: 2; color: #555;
+            margin-bottom: 1.5rem; font-weight: 300;
+        }
+        .about-stats {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem; margin-top: 2rem;
+        }
+        .stat-item { text-align: center; }
+        .stat-num {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 2.5rem; font-weight: 900;
+            color: #c0392b;
+        }
+        .stat-label {
+            font-size: 0.85rem; color: #888;
+            margin-top: 0.3rem; letter-spacing: 1px;
+        }
+
+        /* ========== Features Section ========== */
+        .features { background: #1a1a1a; color: #fff; }
+        .features .section-title { color: #fff; }
+        .features .section-desc { color: rgba(255,255,255,0.5); }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem; max-width: 1200px; margin: 0 auto;
+        }
+        .feature-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px; padding: 2.5rem;
+            transition: all 0.4s ease; position: relative;
+            overflow: hidden;
+        }
+        .feature-card::before {
+            content: ''; position: absolute; top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, #c0392b, #f39c12);
+            transform: scaleX(0); transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        .feature-card:hover { transform: translateY(-8px); background: rgba(255,255,255,0.06); }
+        .feature-card:hover::before { transform: scaleX(1); }
+        .feature-icon {
+            width: 60px; height: 60px; border-radius: 16px;
+            background: linear-gradient(135deg, rgba(231,76,60,0.15), rgba(243,156,18,0.15));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; margin-bottom: 1.5rem;
+        }
+        .feature-card h3 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.3rem; margin-bottom: 1rem; font-weight: 600;
+        }
+        .feature-card p {
+            font-size: 0.95rem; line-height: 1.8;
+            color: rgba(255,255,255,0.5); font-weight: 300;
+        }
+
+        /* ========== Gallery Section ========== */
+        .gallery { background: #faf9f6; }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(2, 280px);
+            gap: 1.5rem; max-width: 1200px; margin: 0 auto;
+        }
+        .gallery-item {
+            position: relative; border-radius: 16px; overflow: hidden;
+            cursor: pointer;
+        }
+        .gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+        .gallery-item img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+        .gallery-item:hover img { transform: scale(1.1); }
+        .gallery-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);
+            display: flex; align-items: flex-end; padding: 1.5rem;
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+        .gallery-overlay span {
+            color: #fff; font-size: 1rem; font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        /* ========== Timeline Section ========== */
+        .timeline-section { background: #fff; }
+        .timeline {
+            max-width: 800px; margin: 0 auto;
+            position: relative;
+        }
+        .timeline::before {
+            content: ''; position: absolute;
+            left: 50%; top: 0; bottom: 0; width: 2px;
+            background: linear-gradient(to bottom, #e74c3c, #f39c12, #e74c3c);
+            transform: translateX(-50%);
+        }
+        .timeline-item {
+            display: flex; align-items: center;
+            margin-bottom: 3rem; position: relative;
+        }
+        .timeline-item:nth-child(odd) { flex-direction: row-reverse; }
+        .timeline-content {
+            width: 45%; padding: 2rem;
+            background: #faf9f6; border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        .timeline-content:hover { transform: translateY(-5px); }
+        .timeline-dot {
+            position: absolute; left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px; height: 20px; border-radius: 50%;
+            background: #e74c3c; border: 4px solid #fff;
+            box-shadow: 0 0 0 4px rgba(231,76,60,0.2);
+            z-index: 1;
+        }
+        .timeline-date {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.1rem; font-weight: 700;
+            color: #e74c3c; margin-bottom: 0.5rem;
+        }
+        .timeline-content h3 {
+            font-size: 1.1rem; margin-bottom: 0.5rem;
+        }
+        .timeline-content p {
+            font-size: 0.9rem; color: #666; line-height: 1.7;
+        }
+
+        /* ========== Testimonials ========== */
+        .testimonials {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1a1a 100%);
+            color: #fff;
+        }
+        .testimonials .section-title { color: #fff; }
+        .testimonials .section-desc { color: rgba(255,255,255,0.5); }
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem; max-width: 1200px; margin: 0 auto;
+        }
+        .testimonial-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px; padding: 2.5rem;
+            transition: all 0.4s ease;
+        }
+        .testimonial-card:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateY(-5px);
+        }
+        .testimonial-stars { color: #f39c12; font-size: 1.1rem; margin-bottom: 1.5rem; }
+        .testimonial-text {
+            font-size: 1rem; line-height: 1.8;
+            color: rgba(255,255,255,0.7); margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+        .testimonial-author { display: flex; align-items: center; gap: 1rem; }
+        .testimonial-avatar {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: linear-gradient(135deg, #c0392b, #f39c12);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; font-weight: 700;
+        }
+        .testimonial-name { font-weight: 600; font-size: 0.95rem; }
+        .testimonial-role { font-size: 0.8rem; color: rgba(255,255,255,0.4); }
+
+        /* ========== Contact Section ========== */
+        .contact {
+            background: #faf9f6;
+            position: relative;
+        }
+        .contact-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem; max-width: 1200px; margin: 0 auto;
+        }
+        .contact-info { padding: 2rem 0; }
+        .contact-info h2 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 2rem; margin-bottom: 1.5rem;
+        }
+        .contact-info p {
+            font-size: 1rem; color: #666; line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+        .contact-item {
+            display: flex; align-items: center; gap: 1.5rem;
+            margin-bottom: 1.5rem; padding: 1.2rem 1.5rem;
+            background: #fff; border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.04);
+            transition: all 0.3s ease;
+        }
+        .contact-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        .contact-icon {
+            width: 50px; height: 50px; border-radius: 14px;
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 1.3rem; flex-shrink: 0;
+        }
+        .contact-label {
+            font-size: 0.8rem; color: #999;
+            letter-spacing: 1px; margin-bottom: 0.2rem;
+        }
+        .contact-value {
+            font-size: 1.1rem; font-weight: 600; color: #1a1a1a;
+        }
+        .contact-form {
+            background: #fff; border-radius: 24px; padding: 3rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.06);
+        }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label {
+            display: block; font-size: 0.85rem; font-weight: 500;
+            color: #555; margin-bottom: 0.5rem; letter-spacing: 1px;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%; padding: 1rem 1.2rem;
+            border: 1.5px solid #eee; border-radius: 12px;
+            font-size: 1rem; font-family: inherit;
+            transition: all 0.3s ease; background: #faf9f6;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none; border-color: #e74c3c;
+            box-shadow: 0 0 0 4px rgba(231,76,60,0.1);
+            background: #fff;
+        }
+        .form-group textarea { resize: vertical; min-height: 120px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .form-submit {
+            width: 100%; padding: 1.1rem;
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            color: #fff; border: none; border-radius: 12px;
+            font-size: 1.05rem; font-weight: 600; cursor: pointer;
+            letter-spacing: 2px; transition: all 0.4s ease;
+        }
+        .form-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(231,76,60,0.3);
+        }
+
+        /* ========== Footer ========== */
+        .footer {
+            background: #111; color: rgba(255,255,255,0.5);
+            padding: 4rem 2rem 2rem;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem; max-width: 1200px; margin: 0 auto;
+            padding-bottom: 3rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .footer-brand h3 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.5rem; color: #e74c3c; margin-bottom: 1rem;
+        }
+        .footer-brand p {
+            font-size: 0.9rem; line-height: 1.8;
+        }
+        .footer-col h4 {
+            color: #fff; font-size: 0.9rem;
+            letter-spacing: 2px; margin-bottom: 1.5rem;
+            text-transform: uppercase;
+        }
+        .footer-col ul { list-style: none; }
+        .footer-col li { margin-bottom: 0.8rem; }
+        .footer-col a {
+            color: rgba(255,255,255,0.5); text-decoration: none;
+            font-size: 0.9rem; transition: color 0.3s;
+        }
+        .footer-col a:hover { color: #e74c3c; }
+        .footer-bottom {
+            text-align: center; padding-top: 2rem;
+            font-size: 0.8rem; max-width: 1200px; margin: 0 auto;
+        }
+
+        /* ========== Back to Top ========== */
+        .back-top {
+            position: fixed; bottom: 2rem; right: 2rem;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            color: #fff; border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; opacity: 0; transform: translateY(20px);
+            transition: all 0.4s ease; z-index: 999;
+            box-shadow: 0 5px 20px rgba(231,76,60,0.3);
+        }
+        .back-top.visible { opacity: 1; transform: translateY(0); }
+        .back-top:hover { transform: translateY(-3px); }
+
+        /* ========== Animations ========== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .reveal {
+            opacity: 0; transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* ========== Responsive ========== */
+        @media (max-width: 968px) {
+            .navbar { padding: 1rem 1.5rem; }
+            .nav-links { display: none; }
+            .about-grid { grid-template-columns: 1fr; }
+            .about-img-wrap img { height: 350px; }
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: auto;
+            }
+            .gallery-item:nth-child(1) { grid-column: span 2; }
+            .timeline::before { left: 20px; }
+            .timeline-item,
+            .timeline-item:nth-child(odd) { flex-direction: row; padding-left: 50px; }
+            .timeline-content { width: 100%; }
+            .timeline-dot { left: 20px; }
+            .contact-wrapper { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 600px) {
+            .hero-btns { flex-direction: column; align-items: center; }
+            .about-stats { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .gallery-item:nth-child(1) { grid-column: span 1; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .testimonials-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar" id="navbar">
+    <a href="#" class="nav-logo"><span>沙头</span>荔枝</a>
+    <ul class="nav-links">
+        <li><a href="#home">首页</a></li>
+        <li><a href="#about">关于我们</a></li>
+        <li><a href="#features">产品特色</a></li>
+        <li><a href="#gallery">荔影风采</a></li>
+        <li><a href="#story">品牌故事</a></li>
+        <li><a href="#contact">联系我们</a></li>
+    </ul>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="hero-particles" id="particles"></div>
+    <div class="hero-content">
+        <div class="hero-badge">广西梧州 · 沙头镇特产</div>
+        <h1 class="hero-title">
+            天赐<span class="highlight">迟熟</span>珍果<br>沙头荔枝红
+        </h1>
+        <p class="hero-subtitle">
+            北纬23°的甜蜜馈赠 · 当别处荔枝已落幕，沙头荔枝方才登场<br>
+            晚熟30天，甜蜜更胜一筹
+        </p>
+        <div class="hero-btns">
+            <a href="#contact" class="btn btn-primary">立即订购 →</a>
+            <a href="#about" class="btn btn-outline">了解更多</a>
+        </div>
+    </div>
+    <div class="hero-scroll">
+        <span>SCROLL</span>
+        <div class="scroll-line"></div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="about" id="about">
+    <div class="about-grid">
+        <div class="about-img-wrap reveal">
+            <img src="https://images.unsplash.com/photo-1587305129173-7a554b2c73e0?w=800&q=80" alt="荔枝果园">
+        </div>
+        <div class="about-text reveal">
+            <h2>沙头迟熟荔枝<br>大自然的珍贵馈赠</h2>
+            <p>
+                广西梧州市万秀区沙头镇，地处北回归线附近，属南亚热带季风气候区。
+                这里群山环抱，溪流纵横，土壤富含有机质，独特的地理环境和气候条件，
+                造就了沙头荔枝"迟熟"的非凡品质。
+            </p>
+            <p>
+                沙头荔枝比其他产区晚熟约20-30天，果实充分积累糖分，
+                果肉厚实、汁多味甜、香气浓郁，被誉为"岭南荔枝王"。
+                每一颗荔枝都承载着这片土地的灵气与农人的匠心。
+            </p>
+            <div class="about-stats">
+                <div class="stat-item">
+                    <div class="stat-num">300+</div>
+                    <div class="stat-label">年种植历史</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">20°+</div>
+                    <div class="stat-label">平均糖度</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">5000+</div>
+                    <div class="stat-label">亩生态果园</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features" id="features">
+    <div class="section-header">
+        <div class="section-tag">核心优势</div>
+        <h2 class="section-title">为何选择沙头迟熟荔枝？</h2>
+        <p class="section-desc">六大独特优势，成就非凡品质</p>
+    </div>
+    <div class="features-grid">
+        <div class="feature-card reveal">
+            <div class="feature-icon">⏰</div>
+            <h3>天然迟熟</h3>
+            <p>独特的山地小气候，使荔枝自然晚熟20-30天，错峰上市，品质更优，营养价值更高。</p>
+        </div>
+        <div class="feature-card reveal">
+            <div class="feature-icon">🍬</div>
+            <h3>蜜甜多汁</h3>
+            <p>充分的生长期让糖分深度积累，平均糖度达20°以上，一口爆汁，甜蜜沁心。</p>
+        </div>
+        <div class="feature-card reveal">
+            <div class="feature-icon">🌿</div>
+            <h3>生态种植</h3>
+            <p>坚持绿色生态种植理念，山泉水灌溉，有机肥料滋养，不催熟、不打蜡，天然健康。</p>
+        </div>
+        <div class="feature-card reveal">
+            <div class="feature-icon">🏔️</div>
+            <h3>黄金产区</h3>
+            <p>北纬23°黄金种植带，红壤沃土，昼夜温差大，赋予荔枝独特的风味与口感。</p>
+        </div>
+        <div class="feature-card reveal">
+            <div class="feature-icon">🔬</div>
+            <h3>品质溯源</h3>
+            <p>每一箱荔枝均可溯源至具体果园，从枝头到舌尖，全程品质把控，安心无忧。</p>
+        </div>
+        <div class="feature-card reveal">
+            <div class="feature-icon">🚀</div>
+            <h3>极速鲜达</h3>
+            <p>清晨采摘，当日发货，冷链直送，48小时内从果园到您的餐桌，锁住新鲜。</p>
+        </div>
+    </div>
+</section>
+
+<!-- Gallery Section -->
+<section class="gallery" id="gallery">
+    <div class="section-header">
+        <div class="section-tag">荔影风采</div>
+        <h2 class="section-title">镜头下的沙头荔枝</h2>
+        <p class="section-desc">从枝头到舌尖，每一个瞬间都值得珍藏</p>
+    </div>
+    <div class="gallery-grid">
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1597714026720-8f74c62310ba?w=800&q=80" alt="荔枝特写">
+            <div class="gallery-overlay"><span>硕果累累 · 沙头荔枝</span></div>
+        </div>
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1622921491195-4853232d1e68?w=600&q=80" alt="荔枝果园">
+            <div class="gallery-overlay"><span>生态果园</span></div>
+        </div>
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1550258987-190a2d41a8ba?w=600&q=80" alt="新鲜水果">
+            <div class="gallery-overlay"><span>新鲜采摘</span></div>
+        </div>
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=600&q=80" alt="丰收季节">
+            <div class="gallery-overlay"><span>丰收喜悦</span></div>
+        </div>
+        <div class="gallery-item reveal">
+            <img src="https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=600&q=80" alt="荔枝品质">
+            <div class="gallery-overlay"><span>品质甄选</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- Timeline Section -->
+<section class="timeline-section" id="story">
+    <div class="section-header">
+        <div class="section-tag">品牌故事</div>
+        <h2 class="section-title">沙头荔枝的时光之旅</h2>
+        <p class="section-desc">传承百年匠心，守护一方甜蜜</p>
+    </div>
+    <div class="timeline">
+        <div class="timeline-item reveal">
+            <div class="timeline-content">
+                <div class="timeline-date">历史溯源</div>
+                <h3>百年荔枝种植传统</h3>
+                <p>沙头镇种植荔枝已有三百余年历史，世代农人精心培育，积累了丰富的种植经验，形成了独特的迟熟荔枝品种体系。</p>
+            </div>
+            <div class="timeline-dot"></div>
+        </div>
+        <div class="timeline-item reveal">
+            <div class="timeline-content">
+                <div class="timeline-date">品种培育</div>
+                <h3>迟熟品种的发现与优化</h3>
+                <p>农技专家发现沙头独特的山地气候使荔枝自然晚熟，经数十年品种选育，培育出糖度更高、果肉更厚的优质迟熟品种。</p>
+            </div>
+            <div class="timeline-dot"></div>
+        </div>
+        <div class="timeline-item reveal">
+            <div class="timeline-content">
+                <div class="timeline-date">产业升级</div>
+                <h3>现代化生态种植</h3>
+                <p>引入现代农业技术，建立标准化种植体系，推行绿色生态种植，实现从传统农业向现代精品农业的华丽转身。</p>
+            </div>
+            <div class="timeline-dot"></div>
+        </div>
+        <div class="timeline-item reveal">
+            <div class="timeline-content">
+                <div class="timeline-date">走向全国</div>
+                <h3>品牌化发展之路</h3>
+                <p>打造"沙头迟熟荔枝"区域公共品牌，建立完善的冷链物流体系，让全国消费者都能品尝到这份来自岭南的甜蜜。</p>
+            </div>
+            <div class="timeline-dot"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="testimonials">
+    <div class="section-header">
+        <div class="section-tag">客户好评</div>
+        <h2 class="section-title">听听他们怎么说</h2>
+        <p class="section-desc">来自全国各地消费者的真实评价</p>
+    </div>
+    <div class="testimonials-grid">
+        <div class="testimonial-card reveal">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-text">"第一次吃到这么甜的荔枝！果肉厚实，汁水丰富，而且比普通荔枝晚熟很久，送礼特别有面子。已经连续三年回购了！"</p>
+            <div class="testimonial-author">
+                <div class="testimonial-avatar">李</div>
+                <div>
+                    <div class="testimonial-name">李女士</div>
+                    <div class="testimonial-role">广东深圳 · 资深吃货</div>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card reveal">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-text">"做水果批发生意十几年，沙头迟熟荔枝的品质在同行中是顶尖的。错峰上市让价格稳定，客户复购率特别高。"</p>
+            <div class="testimonial-author">
+                <div class="testimonial-avatar">王</div>
+                <div>
+                    <div class="testimonial-name">王先生</div>
+                    <div class="testimonial-role">湖南长沙 · 水果批发商</div>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card reveal">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-text">"冷链配送很快，收到时荔枝还带着露水的新鲜感。家里老人小孩都爱吃，今年准备多订几箱送给亲朋好友。"</p>
+            <div class="testimonial-author">
+                <div class="testimonial-avatar">张</div>
+                <div>
+                    <div class="testimonial-name">张先生</div>
+                    <div class="testimonial-role">北京朝阳 · 家庭用户</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="contact" id="contact">
+    <div class="section-header">
+        <div class="section-tag">联系我们</div>
+        <h2 class="section-title">期待与您合作</h2>
+        <p class="section-desc">无论是个人订购还是商业合作，我们都竭诚为您服务</p>
+    </div>
+    <div class="contact-wrapper">
+        <div class="contact-info reveal">
+            <h2>随时联系<br>我们在这里</h2>
+            <p>沙头迟熟荔枝欢迎全国各地的朋友前来品尝、采购。我们提供零售、批发、企业定制等多种合作方式，期待与您携手共赢。</p>
+
+            <div class="contact-item">
+                <div class="contact-icon">📞</div>
+                <div>
+                    <div class="contact-label">订购热线</div>
+                    <div class="contact-value">138-7748-6688</div>
+                </div>
+            </div>
+            <div class="contact-item">
+                <div class="contact-icon">📱</div>
+                <div>
+                    <div class="contact-label">微信同号</div>
+                    <div class="contact-value">138-7748-6688</div>
+                </div>
+            </div>
+            <div class="contact-item">
+                <div class="contact-icon">🏢</div>
+                <div>
+                    <div class="contact-label">商务合作</div>
+                    <div class="contact-value">0774-3888-666</div>
+                </div>
+            </div>
+            <div class="contact-item">
+                <div class="contact-icon">📍</div>
+                <div>
+                    <div class="contact-label">产地地址</div>
+                    <div class="contact-value">广西梧州市万秀区沙头镇荔枝产业示范区</div>
+                </div>
+            </div>
+            <div class="contact-item">
+                <div class="contact-icon">📧</div>
+                <div>
+                    <div class="contact-label">电子邮箱</div>
+                    <div class="contact-value">shatoulychee@163.com</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="contact-form reveal">
+            <form id="contactForm" onsubmit="handleSubmit(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>您的姓名 *</label>
+                        <input type="text" placeholder="请输入您的姓名" required>
+                    </div>
+                    <div class="form-group">
+                        <label>联系电话 *</label>
+                        <input type="tel" placeholder="请输入您的手机号" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>电子邮箱</label>
+                    <input type="email" placeholder="请输入您的邮箱（选填）">
+                </div>
+                <div class="form-group">
+                    <label>订购类型</label>
+                    <input type="text" placeholder="个人订购 / 批量采购 / 企业定制 / 其他">
+                </div>
+                <div class="form-group">
+                    <label>留言内容</label>
+                    <textarea placeholder="请输入您想说的话，如需求数量、配送地址等..."></textarea>
+                </div>
+                <button type="submit" class="form-submit">提交咨询 →</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="footer-grid">
+        <div class="footer-brand">
+            <h3>沙头迟熟荔枝</h3>
+            <p>源自广西梧州沙头镇的天然迟熟荔枝，承载三百年的种植智慧，为您带来最纯正的岭南甜蜜。</p>
+        </div>
+        <div class="footer-col">
+            <h4>快速导航</h4>
+            <ul>
+                <li><a href="#home">首页</a></li>
+                <li><a href="#about">关于我们</a></li>
+                <li><a href="#features">产品特色</a></li>
+                <li><a href="#gallery">荔影风采</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>产品服务</h4>
+            <ul>
+                <li><a href="#">鲜果零售</a></li>
+                <li><a href="#">批量采购</a></li>
+                <li><a href="#">企业定制</a></li>
+                <li><a href="#">礼盒包装</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>联系方式</h4>
+            <ul>
+                <li><a href="tel:13877486688">138-7748-6688</a></li>
+                <li><a href="tel:07743888666">0774-3888-666</a></li>
+                <li><a href="mailto:shatoulychee@163.com">shatoulychee@163.com</a></li>
+                <li><a href="#">广西梧州市沙头镇</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2024 沙头迟熟荔枝 All Rights Reserved · 桂ICP备XXXXXXXX号</p>
+    </div>
+</footer>
+
+<!-- Back to Top -->
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+    // ========== Particles ==========
+    (function createParticles() {
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 20; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = Math.random() * 8 + 3;
+            p.style.width = size + 'px';
+            p.style.height = size + 'px';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+            p.style.animationDelay = (Math.random() * 10) + 's';
+            container.appendChild(p);
+        }
+    })();
+
+    // ========== Navbar Scroll ==========
+    window.addEventListener('scroll', () => {
+        const nav = document.getElementById('navbar');
+        nav.classList.toggle('scrolled', window.scrollY > 50);
+        // Back to top
+        const btn = document.getElementById('backTop');
+        btn.classList.toggle('visible', window.scrollY > 500);
+    });
+
+    // ========== Reveal on Scroll ==========
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+            }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ========== Counter Animation ==========
+    function animateCounters() {
+        document.querySelectorAll('.stat-num').forEach(el => {
+            const text = el.textContent;
+            const num = parseInt(text);
+            const suffix = text.replace(/[0-9]/g, '');
+            let current = 0;
+            const step = num / 60;
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= num) {
+                    current = num;
+                    clearInterval(timer);
+                }
+                el.textContent = Math.floor(current) + suffix;
+            }, 20);
+        });
+    }
+
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCounters();
+                counterObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.5 });
+
+    const statsSection = document.querySelector('.about-stats');
+    if (statsSection) counterObserver.observe(statsSection);
+
+    // ========== Form Submit ==========
+    function handleSubmit(e) {
+        e.preventDefault();
+        const btn = e.target.querySelector('.form-submit');
+        btn.textContent = '提交成功！我们会尽快联系您 ✓';
+        btn.style.background = 'linear-gradient(135deg, #27ae60, #2ecc71)';
+        setTimeout(() => {
+            btn.textContent = '提交咨询 →';
+            btn.style.background = '';
+            e.target.reset();
+        }, 3000);
+    }
+
+    // ========== Smooth scroll for nav links ==========
+    document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            const target = document.querySelector(link.getAttribute('href'));
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+</script>
+
+</body>
+</html>

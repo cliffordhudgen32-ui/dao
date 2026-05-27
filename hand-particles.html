@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手势粒子特效 - 增强版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            overflow: hidden;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        #container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+            opacity: 0.3;
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+        }
+
+        #loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #0ff;
+            font-size: 24px;
+            z-index: 100;
+            text-align: center;
+        }
+
+        #loading .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #0ff;
+            border-top: 3px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        #info {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 14px;
+            z-index: 100;
+            text-align: center;
+            background: rgba(0,0,0,0.8);
+            padding: 15px 25px;
+            border-radius: 10px;
+            border: 1px solid #0ff;
+            max-width: 90vw;
+        }
+
+        #gesture-info {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            color: #0ff;
+            font-size: 16px;
+            z-index: 100;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #0ff;
+            min-width: 200px;
+        }
+
+        #effect-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            color: #fff;
+            font-size: 14px;
+            z-index: 100;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #0ff;
+        }
+
+        #effect-panel button {
+            background: rgba(0,255,255,0.2);
+            border: 1px solid #0ff;
+            color: #0ff;
+            padding: 8px 12px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        #effect-panel button:hover {
+            background: rgba(0,255,255,0.4);
+        }
+
+        #effect-panel button.active {
+            background: #0ff;
+            color: #000;
+        }
+
+        .combo-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ff0;
+            font-size: 48px;
+            font-weight: bold;
+            z-index: 200;
+            text-shadow: 0 0 20px #ff0, 0 0 40px #f80;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <div id="loading">
+        <div class="spinner"></div>
+        <div>正在加载手势识别模型...</div>
+    </div>
+
+    <div id="info">
+        <strong style="font-size: 16px;">手势控制粒子特效 - 增强版</strong><br><br>
+        ✊ 握拳 - 粒子聚集 &nbsp;|&nbsp; ✋ 张开 - 粒子扩散<br>
+        👆 指向 - 粒子跟随 &nbsp;|&nbsp; ✌️ 耶 - 粒子爆发<br>
+        👌 OK - 粒子漩涡 &nbsp;|&nbsp; 🤏 捏合 - 粒子收缩<br>
+        🖐️ 滑动 - 粒子波浪 &nbsp;|&nbsp; ❤️ 比心 - 爱心特效<br><br>
+        <span style="color: #888;">鼠标点击/移动也可以生成粒子</span>
+    </div>
+
+    <div id="gesture-info">
+        <div style="margin-bottom: 10px;"><strong>当前状态</strong></div>
+        <div>手势: <span id="gesture-text">等待识别...</span></div>
+        <div>粒子数: <span id="particle-count">0</span></div>
+        <div>特效: <span id="effect-name">默认</span></div>
+        <div>连击: <span id="combo-count">0</span></div>
+    </div>
+
+    <div id="effect-panel">
+        <div style="margin-bottom: 10px;"><strong>特效模式</strong></div>
+        <button onclick="setEffect('default')" class="active">默认</button>
+        <button onclick="setEffect('galaxy')">星系</button>
+        <button onclick="setEffect('fire')">火焰</button>
+        <button onclick="setEffect('ice')">冰霜</button>
+        <button onclick="setEffect('rainbow')">彩虹</button>
+        <button onclick="setEffect('matrix')">矩阵</button>
+        <button onclick="setEffect('heart')">爱心</button>
+        <button onclick="setEffect('star')">星空</button>
+        <button onclick="clearParticles()">清除粒子</button>
+    </div>
+
+    <div id="combo-display"></div>
+
+    <!-- MediaPipe Hands -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.min.js"></script>
+
+    <script>
+        // 获取元素
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const loading = document.getElementById('loading');
+        const gestureText = document.getElementById('gesture-text');
+        const particleCount = document.getElementById('particle-count');
+        const effectName = document.getElementById('effect-name');
+        const comboCount = document.getElementById('combo-count');
+        const comboDisplay = document.getElementById('combo-display');
+
+        // 设置画布大小
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // 特效配置
+        const effects = {
+            default: {
+                name: '默认',
+                colors: ['#0ff', '#0af', '#08f', '#00f'],
+                particleSize: [2, 6],
+                speed: [2, 8],
+                shape: 'circle'
+            },
+            galaxy: {
+                name: '星系',
+                colors: ['#f0f', '#a0f', '#60f', '#00f'],
+                particleSize: [1, 4],
+                speed: [1, 5],
+                shape: 'circle'
+            },
+            fire: {
+                name: '火焰',
+                colors: ['#ff0', '#f80', '#f00', '#f40'],
+                particleSize: [3, 8],
+                speed: [3, 10],
+                shape: 'circle'
+            },
+            ice: {
+                name: '冰霜',
+                colors: ['#fff', '#ccf', '#88f', '#44f'],
+                particleSize: [2, 5],
+                speed: [1, 4],
+                shape: 'diamond'
+            },
+            rainbow: {
+                name: '彩虹',
+                colors: ['#f00', '#ff0', '#0f0', '#0ff', '#00f', '#f0f'],
+                particleSize: [2, 6],
+                speed: [2, 8],
+                shape: 'circle'
+            },
+            matrix: {
+                name: '矩阵',
+                colors: ['#0f0', '#080', '#040', '#020'],
+                particleSize: [1, 3],
+                speed: [1, 6],
+                shape: 'square'
+            },
+            heart: {
+                name: '爱心',
+                colors: ['#f00', '#f44', '#f88', '#fcc'],
+                particleSize: [3, 7],
+                speed: [2, 6],
+                shape: 'heart'
+            },
+            star: {
+                name: '星空',
+                colors: ['#ff0', '#ffa', '#fff', '#ff8'],
+                particleSize: [1, 5],
+                speed: [1, 4],
+                shape: 'star'
+            }
+        };
+
+        let currentEffect = 'default';
+        let combo = 0;
+        let lastGestureTime = 0;
+        const comboTimeout = 2000; // 2秒内连续手势算连击
+
+        // 粒子系统
+        class Particle {
+            constructor(x, y, color, shape, size, speed) {
+                this.x = x;
+                this.y = y;
+                this.originX = x;
+                this.originY = y;
+                this.vx = (Math.random() - 0.5) * speed * 2;
+                this.vy = (Math.random() - 0.5) * speed * 2;
+                this.size = Math.random() * (size[1] - size[0]) + size[0];
+                this.color = color;
+                this.shape = shape;
+                this.life = 1;
+                this.decay = Math.random() * 0.02 + 0.005;
+                this.trail = [];
+                this.maxTrail = 5;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.1;
+                this.angle = 0;
+            }
+
+            update(gesture, handX, handY) {
+                // 保存轨迹
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > this.maxTrail) {
+                    this.trail.shift();
+                }
+
+                // 根据手势调整行为
+                switch(gesture) {
+                    case 'fist': // 握拳 - 聚集
+                        const dx = handX - this.x;
+                        const dy = handY - this.y;
+                        this.vx += dx * 0.015;
+                        this.vy += dy * 0.015;
+                        this.vx *= 0.92;
+                        this.vy *= 0.92;
+                        break;
+
+                    case 'open': // 张开 - 扩散
+                        const dist = Math.sqrt((this.x - handX) ** 2 + (this.y - handY) ** 2);
+                        if (dist < 250) {
+                            this.vx += (this.x - handX) * 0.06;
+                            this.vy += (this.y - handY) * 0.06;
+                        }
+                        this.vx *= 0.97;
+                        this.vy *= 0.97;
+                        break;
+
+                    case 'point': // 指向 - 跟随
+                        this.vx += (handX - this.x) * 0.03;
+                        this.vy += (handY - this.y) * 0.03;
+                        this.vx *= 0.93;
+                        this.vy *= 0.93;
+                        break;
+
+                    case 'peace': // 耶 - 爆发
+                        this.vx *= 1.05;
+                        this.vy *= 1.05;
+                        break;
+
+                    case 'ok': // OK - 漩涡
+                        const angle = Math.atan2(this.y - handY, this.x - handX);
+                        const vortexDist = Math.sqrt((this.x - handX) ** 2 + (this.y - handY) ** 2);
+                        if (vortexDist < 200) {
+                            this.vx += Math.cos(angle + Math.PI/2) * 0.5;
+                            this.vy += Math.sin(angle + Math.PI/2) * 0.5;
+                            this.vx += (handX - this.x) * 0.005;
+                            this.vy += (handY - this.y) * 0.005;
+                        }
+                        this.vx *= 0.98;
+                        this.vy *= 0.98;
+                        break;
+
+                    case 'pinch': // 捏合 - 收缩
+                        this.vx += (handX - this.x) * 0.02;
+                        this.vy += (handY - this.y) * 0.02;
+                        this.vx *= 0.9;
+                        this.vy *= 0.9;
+                        this.size *= 0.99;
+                        break;
+
+                    case 'slide': // 滑动 - 波浪
+                        this.vy += Math.sin(this.x * 0.02 + Date.now() * 0.003) * 0.5;
+                        this.vx *= 0.99;
+                        this.vy *= 0.99;
+                        break;
+
+                    case 'heart': // 比心 - 爱心轨迹
+                        this.angle += 0.05;
+                        const heartX = 16 * Math.pow(Math.sin(this.angle), 3);
+                        const heartY = -(13 * Math.cos(this.angle) - 5 * Math.cos(2*this.angle) - 2 * Math.cos(3*this.angle) - Math.cos(4*this.angle));
+                        this.vx += (handX + heartX * 8 - this.x) * 0.02;
+                        this.vy += (handY + heartY * 8 - this.y) * 0.02;
+                        this.vx *= 0.95;
+                        this.vy *= 0.95;
+                        break;
+
+                    default: // 默认 - 自由运动
+                        this.vx *= 0.99;
+                        this.vy *= 0.99;
+                        this.vy += 0.05; // 轻微重力
+                        break;
+                }
+
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life -= this.decay;
+                this.rotation += this.rotationSpeed;
+
+                // 边界反弹
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -0.8;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -0.8;
+            }
+
+            draw() {
+                const alpha = this.life;
+
+                // 绘制轨迹
+                for (let i = 0; i < this.trail.length; i++) {
+                    const trailAlpha = (i / this.trail.length) * alpha * 0.3;
+                    ctx.beginPath();
+                    ctx.arc(this.trail[i].x, this.trail[i].y, this.size * 0.3, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color.replace(')', `, ${trailAlpha})`).replace('rgb', 'rgba').replace('#', '');
+                    // 简化颜色处理
+                    ctx.globalAlpha = trailAlpha;
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                }
+
+                ctx.globalAlpha = alpha;
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+
+                // 根据形状绘制
+                switch(this.shape) {
+                    case 'heart':
+                        this.drawHeart();
+                        break;
+                    case 'star':
+                        this.drawStar();
+                        break;
+                    case 'diamond':
+                        this.drawDiamond();
+                        break;
+                    case 'square':
+                        ctx.fillStyle = this.color;
+                        ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size);
+                        break;
+                    default:
+                        ctx.beginPath();
+                        ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                        ctx.fillStyle = this.color;
+                        ctx.fill();
+                        break;
+                }
+
+                // 发光效果
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.restore();
+                ctx.globalAlpha = 1;
+            }
+
+            drawHeart() {
+                ctx.beginPath();
+                const s = this.size;
+                ctx.moveTo(0, s * 0.3);
+                ctx.bezierCurveTo(-s, -s * 0.3, -s, s * 0.5, 0, s);
+                ctx.bezierCurveTo(s, s * 0.5, s, -s * 0.3, 0, s * 0.3);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+
+            drawStar() {
+                ctx.beginPath();
+                const spikes = 5;
+                const outerRadius = this.size;
+                const innerRadius = this.size * 0.4;
+                for (let i = 0; i < spikes * 2; i++) {
+                    const radius = i % 2 === 0 ? outerRadius : innerRadius;
+                    const angle = (i * Math.PI) / spikes - Math.PI / 2;
+                    const x = Math.cos(angle) * radius;
+                    const y = Math.sin(angle) * radius;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+
+            drawDiamond() {
+                ctx.beginPath();
+                ctx.moveTo(0, -this.size);
+                ctx.lineTo(this.size * 0.6, 0);
+                ctx.lineTo(0, this.size);
+                ctx.lineTo(-this.size * 0.6, 0);
+                ctx.closePath();
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        // 粒子数组
+        let particles = [];
+        const maxParticles = 800;
+
+        // 手部关键点
+        let handLandmarks = null;
+        let currentGesture = 'none';
+        let handX = 0;
+        let handY = 0;
+        let prevHandX = 0;
+        let prevHandY = 0;
+
+        // 设置特效
+        function setEffect(effect) {
+            currentEffect = effect;
+            effectName.textContent = effects[effect].name;
+            document.querySelectorAll('#effect-panel button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // 清除粒子
+        function clearParticles() {
+            particles = [];
+        }
+
+        // 更新连击
+        function updateCombo() {
+            const now = Date.now();
+            if (now - lastGestureTime < comboTimeout) {
+                combo++;
+            } else {
+                combo = 1;
+            }
+            lastGestureTime = now;
+            comboCount.textContent = combo;
+
+            // 显示连击
+            if (combo >= 3) {
+                comboDisplay.textContent = `${combo} 连击!`;
+                comboDisplay.style.opacity = '1';
+                setTimeout(() => {
+                    comboDisplay.style.opacity = '0';
+                }, 500);
+            }
+        }
+
+        // 检测手势
+        function detectGesture(landmarks) {
+            if (!landmarks || landmarks.length === 0) return 'none';
+
+            // 获取关键点
+            const wrist = landmarks[0];
+            const thumbTip = landmarks[4];
+            const thumbIP = landmarks[3];
+            const indexTip = landmarks[8];
+            const indexDIP = landmarks[7];
+            const middleTip = landmarks[12];
+            const middleDIP = landmarks[11];
+            const ringTip = landmarks[16];
+            const ringDIP = landmarks[15];
+            const pinkyTip = landmarks[20];
+            const pinkyDIP = landmarks[19];
+
+            const indexMCP = landmarks[5];
+            const middleMCP = landmarks[9];
+            const ringMCP = landmarks[13];
+            const pinkyMCP = landmarks[17];
+
+            // 计算手指是否伸直
+            const indexExtended = indexTip.y < indexMCP.y;
+            const middleExtended = middleTip.y < middleMCP.y;
+            const ringExtended = ringTip.y < ringMCP.y;
+            const pinkyExtended = pinkyTip.y < pinkyMCP.y;
+            const thumbExtended = thumbTip.x < thumbIP.x; // 拇指横向判断
+
+            // 计算手掌中心
+            prevHandX = handX;
+            prevHandY = handY;
+            handX = (wrist.x + indexMCP.x + pinkyMCP.x) / 3 * canvas.width;
+            handY = (wrist.y + indexMCP.y + pinkyMCP.y) / 3 * canvas.height;
+
+            // 计算手指间距（用于捏合手势）
+            const thumbIndexDist = Math.sqrt(
+                (thumbTip.x - indexTip.x) ** 2 +
+                (thumbTip.y - indexTip.y) ** 2
+            );
+
+            // 计算手部移动速度（用于滑动手势）
+            const handSpeed = Math.sqrt(
+                (handX - prevHandX) ** 2 +
+                (handY - prevHandY) ** 2
+            );
+
+            // 判断手势
+            const extendedCount = [indexExtended, middleExtended, ringExtended, pinkyExtended].filter(Boolean).length;
+
+            // OK手势：拇指和食指捏合，其他手指伸直
+            if (thumbIndexDist < 0.05 && middleExtended && ringExtended && pinkyExtended) {
+                return 'ok';
+            }
+
+            // 捏合：拇指和食指靠近
+            if (thumbIndexDist < 0.05 && !middleExtended && !ringExtended) {
+                return 'pinch';
+            }
+
+            // 比心：拇指和食指交叉形成心形
+            if (thumbExtended && indexExtended && !middleExtended && !ringExtended && !pinkyExtended) {
+                const thumbIndexAngle = Math.abs(thumbTip.y - indexTip.y);
+                if (thumbIndexAngle < 0.1) {
+                    return 'heart';
+                }
+            }
+
+            // 滑动：手部快速移动
+            if (handSpeed > 15) {
+                return 'slide';
+            }
+
+            if (extendedCount === 0) {
+                return 'fist'; // 握拳
+            } else if (extendedCount === 4) {
+                return 'open'; // 张开
+            } else if (indexExtended && !middleExtended && !ringExtended && !pinkyExtended) {
+                return 'point'; // 指向
+            } else if (indexExtended && middleExtended && !ringExtended && !pinkyExtended) {
+                return 'peace'; // 耶
+            }
+
+            return 'wave'; // 其他
+        }
+
+        // 生成粒子
+        function spawnParticles(count, x, y) {
+            const effect = effects[currentEffect];
+            for (let i = 0; i < count; i++) {
+                if (particles.length < maxParticles) {
+                    const color = effect.colors[Math.floor(Math.random() * effect.colors.length)];
+                    const particle = new Particle(
+                        x, y,
+                        color,
+                        effect.shape,
+                        effect.particleSize,
+                        effect.speed[0] + Math.random() * (effect.speed[1] - effect.speed[0])
+                    );
+                    particles.push(particle);
+                }
+            }
+        }
+
+        // 绘制手部骨架
+        function drawHand(landmarks) {
+            if (!landmarks) return;
+
+            // 根据手势改变颜色
+            let handColor = '#0ff';
+            switch(currentGesture) {
+                case 'fist': handColor = '#f00'; break;
+                case 'open': handColor = '#0f0'; break;
+                case 'point': handColor = '#ff0'; break;
+                case 'peace': handColor = '#f0f'; break;
+                case 'ok': handColor = '#0ff'; break;
+                case 'pinch': handColor = '#ff8'; break;
+                case 'slide': handColor = '#8ff'; break;
+                case 'heart': handColor = '#f44'; break;
+            }
+
+            ctx.strokeStyle = handColor;
+            ctx.lineWidth = 3;
+
+            // 连接关键点
+            const connections = [
+                [0,1],[1,2],[2,3],[3,4], // 拇指
+                [0,5],[5,6],[6,7],[7,8], // 食指
+                [0,9],[9,10],[10,11],[11,12], // 中指
+                [0,13],[13,14],[14,15],[15,16], // 无名指
+                [0,17],[17,18],[18,19],[19,20], // 小指
+                [5,9],[9,13],[13,17] // 手掌
+            ];
+
+            connections.forEach(([i, j]) => {
+                ctx.beginPath();
+                ctx.moveTo(landmarks[i].x * canvas.width, landmarks[i].y * canvas.height);
+                ctx.lineTo(landmarks[j].x * canvas.width, landmarks[j].y * canvas.height);
+                ctx.stroke();
+            });
+
+            // 绘制关键点
+            landmarks.forEach((point, index) => {
+                ctx.beginPath();
+                const size = index === 4 || index === 8 ? 6 : 4;
+                ctx.arc(point.x * canvas.width, point.y * canvas.height, size, 0, Math.PI * 2);
+                ctx.fillStyle = index === 4 || index === 8 ? '#ff0' : handColor;
+                ctx.fill();
+            });
+
+            // 绘制手掌中心点
+            ctx.beginPath();
+            ctx.arc(handX, handY, 8, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+            ctx.strokeStyle = handColor;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // 绘制连接线（粒子之间）
+        function drawConnections() {
+            const connectionDistance = 100;
+            ctx.lineWidth = 1;
+
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < connectionDistance) {
+                        const alpha = (1 - distance / connectionDistance) * 0.3 * particles[i].life * particles[j].life;
+                        ctx.strokeStyle = `rgba(0, 255, 255, ${alpha})`;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        // 初始化 MediaPipe Hands
+        async function initHandTracking() {
+            try {
+                const hands = new Hands({
+                    locateFile: (file) => {
+                        return `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`;
+                    }
+                });
+
+                hands.setOptions({
+                    maxNumHands: 2,
+                    modelComplexity: 1,
+                    minDetectionConfidence: 0.7,
+                    minTrackingConfidence: 0.5
+                });
+
+                hands.onResults((results) => {
+                    // 清除画布
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    // 绘制背景网格
+                    drawGrid();
+
+                    if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                        handLandmarks = results.multiHandLandmarks[0];
+                        const newGesture = detectGesture(handLandmarks);
+
+                        // 手势变化时更新连击
+                        if (newGesture !== currentGesture && newGesture !== 'none') {
+                            updateCombo();
+                        }
+
+                        currentGesture = newGesture;
+
+                        // 根据手势生成粒子
+                        let particleCount = 0;
+                        switch(currentGesture) {
+                            case 'fist':
+                                particleCount = 5 + combo;
+                                gestureText.textContent = '握拳 - 粒子聚集';
+                                break;
+                            case 'open':
+                                particleCount = 10 + combo * 2;
+                                gestureText.textContent = '张开 - 粒子扩散';
+                                break;
+                            case 'point':
+                                particleCount = 8 + combo;
+                                gestureText.textContent = '指向 - 粒子跟随';
+                                break;
+                            case 'peace':
+                                particleCount = 15 + combo * 2;
+                                gestureText.textContent = '耶 - 粒子爆发';
+                                break;
+                            case 'ok':
+                                particleCount = 12 + combo * 2;
+                                gestureText.textContent = 'OK - 粒子漩涡';
+                                break;
+                            case 'pinch':
+                                particleCount = 6 + combo;
+                                gestureText.textContent = '捏合 - 粒子收缩';
+                                break;
+                            case 'slide':
+                                particleCount = 20 + combo * 3;
+                                gestureText.textContent = '滑动 - 粒子波浪';
+                                break;
+                            case 'heart':
+                                particleCount = 25 + combo * 3;
+                                gestureText.textContent = '比心 - 爱心特效';
+                                break;
+                            default:
+                                particleCount = 3;
+                                gestureText.textContent = '检测中...';
+                        }
+
+                        spawnParticles(particleCount, handX, handY);
+
+                        // 绘制手部
+                        drawHand(handLandmarks);
+                    } else {
+                        currentGesture = 'none';
+                        gestureText.textContent = '未检测到手部';
+                    }
+
+                    // 绘制连接线
+                    drawConnections();
+
+                    // 更新和绘制粒子
+                    particles = particles.filter(p => p.life > 0);
+                    particles.forEach(p => {
+                        p.update(currentGesture, handX, handY);
+                        p.draw();
+                    });
+
+                    particleCount.textContent = particles.length;
+                });
+
+                // 启动摄像头
+                const camera = new Camera(video, {
+                    onFrame: async () => {
+                        await hands.send({ image: video });
+                    },
+                    width: 1280,
+                    height: 720
+                });
+
+                await camera.start();
+                loading.style.display = 'none';
+
+            } catch (error) {
+                console.error('初始化失败:', error);
+                loading.innerHTML = `<div style="color: #f00;">加载失败: ${error.message}<br>请确保允许摄像头权限</div>`;
+            }
+        }
+
+        // 绘制背景网格
+        function drawGrid() {
+            const gridSize = 50;
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+
+            for (let x = 0; x < canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+
+            for (let y = 0; y < canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+
+        // 启动
+        initHandTracking();
+
+        // 点击屏幕生成粒子
+        canvas.addEventListener('click', (e) => {
+            spawnParticles(30, e.clientX, e.clientY);
+        });
+
+        // 鼠标移动生成粒子
+        canvas.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.5) {
+                spawnParticles(3, e.clientX, e.clientY);
+            }
+        });
+
+        // 键盘快捷键
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case '1': setEffect('default'); break;
+                case '2': setEffect('galaxy'); break;
+                case '3': setEffect('fire'); break;
+                case '4': setEffect('ice'); break;
+                case '5': setEffect('rainbow'); break;
+                case '6': setEffect('matrix'); break;
+                case '7': setEffect('heart'); break;
+                case '8': setEffect('star'); break;
+                case 'c': clearParticles(); break;
+            }
+        });
+    </script>
+</body>
+</html>
