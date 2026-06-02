@@ -1,0 +1,27 @@
+# 生产环境依赖
+
+# Web框架
+flask>=2.3.0
+flask-cors>=4.0.0
+
+# WSGI服务器
+gunicorn>=21.2.0
+
+# HTTP请求
+requests>=2.28.0
+
+# HTML解析
+beautifulsoup4>=4.11.0
+lxml>=4.9.0
+
+# 二维码生成
+qrcode>=7.4
+
+# 图像处理（qrcode依赖）
+pillow>=10.0.0
+
+# 环境变量管理
+python-dotenv>=1.0.0
+
+# 日志
+loguru>=0.7.0

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#07c160">
+    <meta name="description" content="微信视频号视频下载工具 - 一键解析下载视频">
+    <title>视频号下载</title>
+    <link rel="manifest" href="/static/manifest.json">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        :root {
+            --primary: #07c160;
+            --primary-dark: #06ad56;
+            --primary-light: #e8f8ef;
+            --bg: #f7f8fa;
+            --card-bg: #ffffff;
+            --text: #1a1a1a;
+            --text-secondary: #8c8c8c;
+            --border: #ebedf0;
+            --danger: #ee0a24;
+            --safe-top: env(safe-area-inset-top);
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            padding-top: var(--safe-top);
+            padding-bottom: var(--safe-bottom);
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 14px 16px;
+            padding-top: calc(14px + var(--safe-top));
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(7, 193, 96, 0.2);
+        }
+        .navbar h1 { font-size: 17px; font-weight: 600; letter-spacing: 0.5px; }
+
+        .page { padding: 12px; padding-bottom: calc(80px + var(--safe-bottom)); }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        .card-header { display: flex; align-items: center; margin-bottom: 12px; }
+        .card-icon {
+            width: 24px; height: 24px; background: var(--primary-light);
+            border-radius: 6px; display: flex; align-items: center;
+            justify-content: center; margin-right: 8px; font-size: 14px;
+        }
+        .card-title { font-size: 15px; font-weight: 600; }
+
+        .input-field {
+            width: 100%; min-height: 100px; padding: 12px;
+            border: 1.5px solid var(--border); border-radius: 8px;
+            font-size: 14px; line-height: 1.6; resize: none;
+            transition: all 0.2s; font-family: inherit; background: var(--bg);
+        }
+        .input-field:focus { outline: none; border-color: var(--primary); background: white; }
+        .input-field::placeholder { color: var(--text-secondary); }
+        .input-single { min-height: 44px; }
+
+        .btn {
+            width: 100%; height: 48px; border: none; border-radius: 24px;
+            font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            position: relative; overflow: hidden;
+        }
+        .btn::after {
+            content: ''; position: absolute; top: 50%; left: 50%; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.2); transform: translate(-50%,-50%) scale(0);
+            border-radius: 50%; transition: transform 0.3s;
+        }
+        .btn:active::after { transform: translate(-50%,-50%) scale(2); }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white; box-shadow: 0 4px 12px rgba(7,193,96,0.3);
+        }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+        .btn-block { display: flex; gap: 12px; }
+        .btn-block .btn { flex: 1; }
+        .btn-small { height: 36px; font-size: 14px; border-radius: 18px; padding: 0 16px; width: auto; }
+
+        .spinner {
+            width: 18px; height: 18px; border: 2px solid transparent;
+            border-top-color: currentColor; border-radius: 50%;
+            animation: spin 0.8s linear infinite; display: inline-block;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .toast {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+            background: rgba(0,0,0,0.75); color: white; padding: 12px 24px;
+            border-radius: 8px; font-size: 14px; z-index: 1000; opacity: 0;
+            transition: opacity 0.3s; pointer-events: none; max-width: 80%; text-align: center;
+        }
+        .toast.show { opacity: 1; }
+
+        .result-card { display: none; animation: slideUp 0.3s ease; }
+        .result-card.show { display: block; }
+        @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+        .video-preview { background: var(--bg); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+        .video-meta { display: flex; flex-direction: column; gap: 8px; }
+        .video-meta-item { display: flex; font-size: 13px; }
+        .meta-label { color: var(--text-secondary); min-width: 48px; }
+        .meta-value { color: var(--text); word-break: break-all; flex: 1; }
+
+        .progress-bar {
+            width: 100%; height: 4px; background: var(--border);
+            border-radius: 2px; overflow: hidden; margin-top: 12px; display: none;
+        }
+        .progress-bar.show { display: block; }
+        .progress-fill {
+            height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border-radius: 2px; transition: width 0.3s; width: 0%;
+        }
+
+        .file-list { max-height: 240px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        .file-item {
+            display: flex; align-items: center; padding: 12px;
+            background: var(--bg); border-radius: 8px; margin-bottom: 8px;
+        }
+        .file-item:last-child { margin-bottom: 0; }
+        .file-icon {
+            width: 40px; height: 40px; background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            border-radius: 8px; display: flex; align-items: center;
+            justify-content: center; margin-right: 12px; font-size: 18px; flex-shrink: 0;
+        }
+        .file-info { flex: 1; min-width: 0; }
+        .file-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .file-size { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+        .file-download {
+            padding: 8px 16px; background: var(--primary); color: white;
+            border: none; border-radius: 18px; font-size: 12px; font-weight: 500;
+            cursor: pointer; white-space: nowrap; flex-shrink: 0;
+        }
+        .file-download:active { transform: scale(0.95); }
+
+        .empty-state { text-align: center; padding: 32px 16px; color: var(--text-secondary); }
+        .empty-icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-text { font-size: 14px; }
+
+        .tip-card { background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%); border: 1px solid #fb923c; }
+        .tip-content { font-size: 13px; color: #9a3412; line-height: 1.8; }
+        .tip-content b { color: #c2410c; }
+
+        .help-step {
+            display: flex; align-items: flex-start; margin-bottom: 12px;
+            font-size: 13px; color: #444;
+        }
+        .help-step:last-child { margin-bottom: 0; }
+        .step-num {
+            width: 20px; height: 20px; background: var(--primary); color: white;
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-size: 11px; font-weight: 600;
+            margin-right: 10px; flex-shrink: 0;
+        }
+
+        .tabbar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: var(--card-bg); border-top: 1px solid var(--border);
+            display: flex; padding: 8px 0;
+            padding-bottom: calc(8px + var(--safe-bottom)); z-index: 100;
+        }
+        .tab-item {
+            flex: 1; display: flex; flex-direction: column; align-items: center;
+            padding: 4px 0; color: var(--text-secondary); font-size: 10px;
+            cursor: pointer; transition: color 0.2s;
+        }
+        .tab-item.active { color: var(--primary); }
+        .tab-icon { font-size: 22px; margin-bottom: 2px; }
+
+        .page-view { display: none; }
+        .page-view.active { display: block; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+        .wechat-tip {
+            background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px;
+            padding: 12px; margin-bottom: 12px; font-size: 13px; color: #92400e; display: none;
+        }
+        .wechat-tip.show { display: block; }
+
+        .install-banner {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border: 1px solid #3b82f6; border-radius: 12px; padding: 16px;
+            margin-bottom: 12px; display: none; align-items: center;
+        }
+        .install-icon {
+            width: 48px; height: 48px; background: #3b82f6; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; margin-right: 12px; flex-shrink: 0;
+        }
+        .install-info { flex: 1; }
+        .install-title { font-size: 14px; font-weight: 600; color: #1e40af; margin-bottom: 4px; }
+        .install-desc { font-size: 12px; color: #3b82f6; }
+
+        ::-webkit-scrollbar { width: 0; height: 0; }
+    </style>
+</head>
+<body>
+    <div class="toast" id="toast"></div>
+
+    <div class="navbar">
+        <h1>  视频号下载</h1>
+    </div>
+
+    <!-- ===== 首页 ===== -->
+    <div class="page-view active" id="page-home">
+        <div class="page">
+            <div class="wechat-tip" id="wechatTip">
+                ⚠️ 在微信内无法直接下载，请点击右上角选择<b>「在浏览器中打开」</b>
+            </div>
+
+            <div class="install-banner" id="installBanner">
+                <div class="install-icon">📱</div>
+                <div class="install-info">
+                    <div class="install-title">添加到主屏幕</div>
+                    <div class="install-desc">像APP一样使用，更快更方便</div>
+                </div>
+                <button class="btn btn-small" onclick="installPWA()" style="background:#3b82f6;color:white;">安装</button>
+            </div>
+
+            <!-- 输入卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"> </div>
+                    <div class="card-title">粘贴视频链接</div>
+                </div>
+                <textarea class="input-field" id="urlInput"
+                    placeholder="在此粘贴视频号链接...&#10;&#10;支持格式:&#10;• weixin://channels/video/xxx&#10;• weixin.qq.com/sph/xxx&#10;• channels.weixin.qq.com/..."
+                ></textarea>
+                <div class="btn-block" style="margin-top:12px;">
+                    <button class="btn btn-secondary" onclick="clearInput()">清空</button>
+                    <button class="btn btn-primary" id="parseBtn" onclick="parseVideo()">解析视频</button>
+                </div>
+            </div>
+
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <!-- 结果 -->
+            <div class="card result-card" id="resultCard">
+                <div class="card-header">
+                    <div class="card-icon" style="background:#dbeafe;"> </div>
+                    <div class="card-title">视频信息</div>
+                </div>
+                <div class="video-preview" id="videoInfo"></div>
+                <button class="btn btn-primary" id="downloadBtn" onclick="downloadVideo()">⬇️ 下载视频</button>
+            </div>
+
+            <!-- 手动URL -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background:#fef3c7;">✂️</div>
+                    <div class="card-title">直接输入视频URL</div>
+                </div>
+                <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">如果解析失败，可手动获取视频直链</p>
+                <input type="url" class="input-field input-single" id="videoUrlInput"
+                    placeholder="https://...mp4" style="margin-bottom:8px;">
+                <input type="text" class="input-field input-single" id="videoTitleInput"
+                    placeholder="视频标题（可选）" style="margin-bottom:12px;">
+                <button class="btn btn-primary" onclick="downloadDirectUrl()"
+                    style="background:linear-gradient(135deg,#3b82f6,#2563eb);">⬇️ 直接下载</button>
+            </div>
+
+            <!-- 使用帮助 -->
+            <div class="card tip-card">
+                <div class="card-header">
+                    <div class="card-icon" style="background:#fed7aa;"> </div>
+                    <div class="card-title" style="color:#9a3412;">使用帮助</div>
+                </div>
+                <div class="tip-content">
+                    <b>方法一：自动解析</b>
+                    <div>
+                        <div class="help-step"><span class="step-num">1</span><span>复制视频号分享链接</span></div>
+                        <div class="help-step"><span class="step-num">2</span><span>粘贴到上方输入框</span></div>
+                        <div class="help-step"><span class="step-num">3</span><span>点击「解析视频」→「下载视频」</span></div>
+                    </div>
+                    <br>
+                    <b>方法二：手动获取URL</b>
+                    <div>
+                        <div class="help-step"><span class="step-num">1</span><span>电脑打开视频，按F12打开开发者工具</span></div>
+                        <div class="help-step"><span class="step-num">2</span><span>切换到Network → 筛选Media</span></div>
+                        <div class="help-step"><span class="step-num">3</span><span>播放视频，找到.mp4链接</span></div>
+                        <div class="help-step"><span class="step-num">4</span><span>复制URL粘贴到「直接输入视频URL」</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 文件页 ===== -->
+    <div class="page-view" id="page-files">
+        <div class="page">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"> </div>
+                    <div class="card-title">已下载文件</div>
+                </div>
+                <div class="file-list" id="fileList">
+                    <div class="empty-state"><div class="empty-icon"> </div><div class="empty-text">暂无下载文件</div></div>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="loadFiles()" style="margin-top:12px;">↻ 刷新列表</button>
+        </div>
+    </div>
+
+    <!-- ===== 我的页面 ===== -->
+    <div class="page-view" id="page-me">
+        <div class="page">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"> </div>
+                    <div class="card-title">关于</div>
+                </div>
+                <div style="text-align:center;padding:20px 0;">
+                    <div style="font-size:48px;margin-bottom:12px;"> </div>
+                    <div style="font-size:16px;font-weight:600;margin-bottom:4px;">视频号下载工具</div>
+                    <div style="font-size:12px;color:var(--text-secondary);">v1.0.0</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"> </div>
+                    <div class="card-title">功能特点</div>
+                </div>
+                <div style="font-size:13px;color:var(--text-secondary);line-height:2;">
+                    ✅ 支持多种视频号链接格式<br>
+                    ✅ 自动解析视频真实地址<br>
+                    ✅ 一键下载到手机<br>
+                    ✅ 支持手动输入视频URL<br>
+                    ✅ 下载历史记录管理
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"> </div>
+                    <div class="card-title">免责声明</div>
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);line-height:1.8;">
+                    本工具仅供学习和研究使用。请遵守相关法律法规和平台服务条款。用户需自行承担使用本工具所产生的一切责任。
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="clearAllFiles()" style="margin-top:12px;color:var(--danger);">️ 清空所有文件</button>
+        </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <div class="tabbar">
+        <div class="tab-item active" onclick="switchTab('home', this)">
+            <span class="tab-icon"> </span><span>首页</span>
+        </div>
+        <div class="tab-item" onclick="switchTab('files', this)">
+            <span class="tab-icon"> </span><span>文件</span>
+        </div>
+        <div class="tab-item" onclick="switchTab('me', this)">
+            <span class="tab-icon"> </span><span>我的</span>
+        </div>
+    </div>
+
+    <script>
+        let currentVideoInfo = null;
+        let deferredPrompt = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFiles();
+            checkWechatBrowser();
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                document.getElementById('installBanner').style.display = 'flex';
+            });
+        });
+
+        function checkWechatBrowser() {
+            if (navigator.userAgent.toLowerCase().includes('micromessenger')) {
+                document.getElementById('wechatTip').classList.add('show');
+            }
+        }
+
+        function installPWA() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((r) => {
+                if (r.outcome === 'accepted') showToast('安装成功！');
+                deferredPrompt = null;
+                document.getElementById('installBanner').style.display = 'none';
+            });
+        }
+
+        function switchTab(tab, el) {
+            document.querySelectorAll('.tab-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + tab).classList.add('active');
+            if (tab === 'files') loadFiles();
+        }
+
+        function showToast(msg, dur) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), dur || 2000);
+        }
+
+        function showProgress() {
+            document.getElementById('progressBar').classList.add('show');
+            document.getElementById('progressFill').style.width = '0%';
+        }
+        function updateProgress(p) {
+            document.getElementById('progressFill').style.width = p + '%';
+        }
+        function hideProgress() {
+            document.getElementById('progressBar').classList.remove('show');
+        }
+
+        function clearInput() {
+            document.getElementById('urlInput').value = '';
+            document.getElementById('resultCard').classList.remove('show');
+            currentVideoInfo = null;
+        }
+
+        async function parseVideo() {
+            const url = document.getElementById('urlInput').value.trim();
+            if (!url) { showToast('请输入视频链接'); return; }
+
+            const btn = document.getElementById('parseBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> 解析中...';
+            showProgress();
+            updateProgress(30);
+
+            try {
+                const resp = await fetch('/api/parse', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+                updateProgress(70);
+                const result = await resp.json();
+
+                if (result.success) {
+                    currentVideoInfo = result;
+                    showResult(result);
+                    updateProgress(100);
+                    setTimeout(hideProgress, 300);
+                    showToast('解析成功！');
+                } else {
+                    hideProgress();
+                    showToast(result.error || '解析失败');
+                }
+            } catch (e) {
+                hideProgress();
+                showToast('网络错误，请重试');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '解析视频';
+            }
+        }
+
+        function showResult(info) {
+            const card = document.getElementById('resultCard');
+            document.getElementById('videoInfo').innerHTML = `
+                <div class="video-meta">
+                    <div class="video-meta-item">
+                        <span class="meta-label">标题</span>
+                        <span class="meta-value">${info.title || '未知'}</span>
+                    </div>
+                    <div class="video-meta-item">
+                        <span class="meta-label">作者</span>
+                        <span class="meta-value">${info.author || '未知'}</span>
+                    </div>
+                </div>`;
+            card.classList.add('show');
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        async function downloadVideo() {
+            if (!currentVideoInfo || !currentVideoInfo.video_url) {
+                showToast('视频地址无效'); return;
+            }
+            const btn = document.getElementById('downloadBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> 下载中...';
+            showProgress();
+            updateProgress(20);
+
+            try {
+                let p = 20;
+                const iv = setInterval(() => { if (p < 90) { p += Math.random()*10; updateProgress(Math.min(p,90)); } }, 500);
+
+                const resp = await fetch('/api/download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ video_url: currentVideoInfo.video_url, title: currentVideoInfo.title })
+                });
+                clearInterval(iv);
+                updateProgress(100);
+                const result = await resp.json();
+
+                if (result.success) {
+                    showToast('下载完成！' + (result.filesize / 1024 / 1024).toFixed(2) + ' MB');
+                    loadFiles();
+                } else {
+                    showToast(result.error || '下载失败');
+                }
+            } catch (e) {
+                showToast('网络错误，请重试');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '⬇️ 下载视频';
+                setTimeout(hideProgress, 500);
+            }
+        }
+
+        async function downloadDirectUrl() {
+            const videoUrl = document.getElementById('videoUrlInput').value.trim();
+            const title = document.getElementById('videoTitleInput').value.trim() || '视频下载';
+            if (!videoUrl) { showToast('请输入视频URL'); return; }
+            if (!videoUrl.startsWith('http')) { showToast('请输入有效的URL'); return; }
+
+            showProgress();
+            updateProgress(20);
+
+            try {
+                let p = 20;
+                const iv = setInterval(() => { if (p < 90) { p += Math.random()*10; updateProgress(Math.min(p,90)); } }, 500);
+
+                const resp = await fetch('/api/download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ video_url: videoUrl, title })
+                });
+                clearInterval(iv);
+                updateProgress(100);
+                const result = await resp.json();
+
+                if (result.success) {
+                    showToast('下载完成！' + (result.filesize / 1024 / 1024).toFixed(2) + ' MB');
+                    loadFiles();
+                    document.getElementById('videoUrlInput').value = '';
+                    document.getElementById('videoTitleInput').value = '';
+                } else {
+                    showToast(result.error || '下载失败');
+                }
+            } catch (e) {
+                showToast('网络错误，请重试');
+            } finally {
+                setTimeout(hideProgress, 500);
+            }
+        }
+
+        async function loadFiles() {
+            try {
+                const resp = await fetch('/api/list');
+                const files = await resp.json();
+                const list = document.getElementById('fileList');
+
+                if (files.length === 0) {
+                    list.innerHTML = '<div class="empty-state"><div class="empty-icon"> </div><div class="empty-text">暂无下载文件</div></div>';
+                    return;
+                }
+                list.innerHTML = files.map(f => `
+                    <div class="file-item">
+                        <div class="file-icon"> </div>
+                        <div class="file-info">
+                            <div class="file-name">${f.filename}</div>
+                            <div class="file-size">${formatSize(f.filesize)}</div>
+                        </div>
+                        <button class="file-download" onclick="downloadFile('${f.filename}')">下载</button>
+                    </div>`).join('');
+            } catch (e) { console.error('加载文件列表失败:', e); }
+        }
+
+        function downloadFile(filename) {
+            window.location.href = '/api/download_file/' + encodeURIComponent(filename);
+        }
+
+        function formatSize(b) {
+            if (b < 1024) return b + ' B';
+            if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+            return (b/1048576).toFixed(2) + ' MB';
+        }
+
+        async function clearAllFiles() {
+            if (!confirm('确定要清空所有下载文件吗？')) return;
+            try {
+                await fetch('/api/clear', { method: 'POST' });
+                showToast('已清空');
+                loadFiles();
+            } catch (e) { showToast('操作失败'); }
+        }
+
+        document.getElementById('urlInput').addEventListener('paste', function() {
+            setTimeout(() => {
+                const url = this.value.trim();
+                if (url && (url.includes('weixin://') || url.includes('weixin.qq.com') || url.includes('channels.weixin.qq.com'))) {
+                    parseVideo();
+                }
+            }, 100);
+        });
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/static/sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>

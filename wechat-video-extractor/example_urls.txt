@@ -1,0 +1,13 @@
+# 微信视频号链接示例文件
+# 在此文件中添加视频号链接，每行一个
+
+# 格式1: weixin:// 协议
+# weixin://channels/video/xxxxxxxxxxxxxxxxxxxxxxxx
+
+# 格式2: HTTPS链接
+# https://channels.weixin.qq.com/web/pages/feed/xxxxxxxxxxxxxxxxxxxxxxxx
+
+# 格式3: 带参数的链接
+# https://channels.weixin.qq.com/web/pages/feed?feed_id=xxxxxxxxxxxxxxxxxxxxxxxx
+
+# 请将上面的注释删除，并替换为实际的视频号链接

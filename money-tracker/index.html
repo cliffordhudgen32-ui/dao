@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6C63FF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>记账本</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部状态栏 -->
+    <header class="app-header" id="appHeader">
+        <div class="header-content">
+            <h1 class="app-title" id="headerTitle">记账本</h1>
+            <div class="header-actions" id="headerActions"></div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="app-main" id="appMain">
+        <!-- 首页 -->
+        <section class="page active" id="page-home">
+            <div class="month-selector">
+                <button class="month-nav" onclick="App.prevMonth()">&#8249;</button>
+                <span class="current-month" id="currentMonth"></span>
+                <button class="month-nav" onclick="App.nextMonth()">&#8250;</button>
+            </div>
+            <div class="summary-card" id="summaryCard">
+                <div class="summary-row">
+                    <div class="summary-item">
+                        <span class="summary-label">收入</span>
+                        <span class="summary-value income" id="monthIncome">0.00</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-item">
+                        <span class="summary-label">支出</span>
+                        <span class="summary-value expense" id="monthExpense">0.00</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-item">
+                        <span class="summary-label">结余</span>
+                        <span class="summary-value balance" id="monthBalance">0.00</span>
+                    </div>
+                </div>
+                <div class="budget-progress" id="budgetProgress" style="display:none">
+                    <div class="budget-bar">
+                        <div class="budget-fill" id="budgetFill"></div>
+                    </div>
+                    <span class="budget-text" id="budgetText"></span>
+                </div>
+            </div>
+            <div class="search-bar" id="searchBar">
+                <input type="text" placeholder="搜索记录..." id="searchInput" oninput="App.filterTransactions()">
+            </div>
+            <div class="transactions-list" id="transactionsList"></div>
+            <div class="empty-state" id="emptyState" style="display:none">
+                <div class="empty-icon">📝</div>
+                <p>还没有记录</p>
+                <p class="empty-hint">点击下方 + 开始记账</p>
+            </div>
+        </section>
+
+        <!-- 统计页 -->
+        <section class="page" id="page-stats">
+            <div class="stats-type-selector">
+                <button class="stats-type active" data-type="expense" onclick="App.switchStatsType('expense')">支出</button>
+                <button class="stats-type" data-type="income" onclick="App.switchStatsType('income')">收入</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="pieChart" width="280" height="280"></canvas>
+                <div class="chart-total" id="chartTotal">
+                    <span class="chart-total-label">总支出</span>
+                    <span class="chart-total-value" id="chartTotalValue">0.00</span>
+                </div>
+            </div>
+            <div class="category-breakdown" id="categoryBreakdown"></div>
+            <div class="bar-chart-container">
+                <h3 class="section-title">近6个月趋势</h3>
+                <canvas id="barChart" width="350" height="200"></canvas>
+            </div>
+        </section>
+
+        <!-- 预算页 -->
+        <section class="page" id="page-budget">
+            <div class="budget-header">
+                <h2 class="section-title">月度预算</h2>
+                <button class="btn-icon" onclick="App.editBudget()">&#9998;</button>
+            </div>
+            <div class="budget-overview" id="budgetOverview"></div>
+            <div class="category-budgets">
+                <div class="budget-header">
+                    <h2 class="section-title">分类预算</h2>
+                    <button class="btn-icon" onclick="App.addCategoryBudget()">+</button>
+                </div>
+                <div id="categoryBudgetsList"></div>
+            </div>
+        </section>
+
+        <!-- 我的页 -->
+        <section class="page" id="page-settings">
+            <div class="profile-card">
+                <div class="profile-avatar" id="profileAvatar">💰</div>
+                <h2 class="profile-name">我的记账本</h2>
+                <p class="profile-stats" id="profileStats"></p>
+            </div>
+            <div class="settings-group">
+                <h3 class="settings-title">主题设置</h3>
+                <div class="theme-options">
+                    <div class="theme-grid" id="themeGrid"></div>
+                    <button class="btn-outline" onclick="App.uploadThemeImage()">
+                        &#128247; 上传背景图片
+                    </button>
+                    <input type="file" id="themeImageInput" accept="image/*" style="display:none" onchange="App.handleThemeImage(event)">
+                    <div class="theme-opacity">
+                        <label>背景透明度</label>
+                        <input type="range" min="0" max="100" value="30" id="opacitySlider" oninput="App.setThemeOpacity(this.value)">
+                    </div>
+                </div>
+            </div>
+            <div class="settings-group">
+                <h3 class="settings-title">分类管理</h3>
+                <div id="categoryManager"></div>
+                <button class="btn-outline" onclick="App.addCategory()">+ 添加分类</button>
+            </div>
+            <div class="settings-group">
+                <h3 class="settings-title">数据管理</h3>
+                <button class="btn-outline" onclick="App.exportData()">&#128190; 导出数据</button>
+                <button class="btn-outline" onclick="App.importData()">&#128194; 导入数据</button>
+                <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="App.handleImport(event)">
+                <button class="btn-outline danger" onclick="App.clearAllData()">&#128465; 清空数据</button>
+            </div>
+            <div class="app-info">
+                <p>记账本 v1.0</p>
+                <p>数据存储在本地，安全可靠</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- 添加/编辑记录弹窗 -->
+    <div class="modal-overlay" id="transactionModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">记一笔</h2>
+                <button class="modal-close" onclick="App.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="type-selector">
+                    <button class="type-btn active" data-type="expense" onclick="App.setTransType('expense')">支出</button>
+                    <button class="type-btn" data-type="income" onclick="App.setTransType('income')">收入</button>
+                </div>
+                <div class="amount-input">
+                    <span class="currency">¥</span>
+                    <input type="number" id="transAmount" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
+                </div>
+                <div class="category-grid" id="transCategoryGrid"></div>
+                <div class="form-group">
+                    <label>日期</label>
+                    <input type="date" id="transDate">
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <input type="text" id="transNote" placeholder="添加备注..." maxlength="100">
+                </div>
+                <button class="btn-primary" onclick="App.saveTransaction()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 预算编辑弹窗 -->
+    <div class="modal-overlay" id="budgetModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>设置月预算</h2>
+                <button class="modal-close" onclick="App.closeBudgetModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="amount-input">
+                    <span class="currency">¥</span>
+                    <input type="number" id="budgetAmount" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
+                </div>
+                <button class="btn-primary" onclick="App.saveBudget()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分类预算弹窗 -->
+    <div class="modal-overlay" id="catBudgetModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>分类预算</h2>
+                <button class="modal-close" onclick="App.closeCatBudgetModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>选择分类</label>
+                    <select id="catBudgetCategory"></select>
+                </div>
+                <div class="amount-input">
+                    <span class="currency">¥</span>
+                    <input type="number" id="catBudgetAmount" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
+                </div>
+                <button class="btn-primary" onclick="App.saveCatBudget()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部导航栏 -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-page="home" onclick="App.switchPage('home')">
+            <span class="nav-icon">&#127968;</span>
+            <span class="nav-label">首页</span>
+        </button>
+        <button class="nav-item" data-page="stats" onclick="App.switchPage('stats')">
+            <span class="nav-icon">&#128202;</span>
+            <span class="nav-label">统计</span>
+        </button>
+        <button class="fab" onclick="App.openAddModal()">
+            <span>+</span>
+        </button>
+        <button class="nav-item" data-page="budget" onclick="App.switchPage('budget')">
+            <span class="nav-icon">&#128176;</span>
+            <span class="nav-label">预算</span>
+        </button>
+        <button class="nav-item" data-page="settings" onclick="App.switchPage('settings')">
+            <span class="nav-icon">&#128100;</span>
+            <span class="nav-label">我的</span>
+        </button>
+    </nav>
+
+    <!-- Toast 提示 -->
+    <div class="toast" id="toast"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

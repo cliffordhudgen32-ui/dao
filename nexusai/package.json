@@ -1,0 +1,32 @@
+{
+  "name": "nexusai",
+  "version": "0.1.0",
+  "description": "NexusAI - Open Source AI Agent Operating System",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\" \"npm run dev:inference\"",
+    "dev:api": "cd packages/api-server && npm run dev",
+    "dev:web": "cd packages/web-dashboard && npm run dev",
+    "dev:inference": "cd packages/inference-engine && npm run dev",
+    "build": "npm run build --workspaces",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint packages/*/src/**/*.{ts,tsx}",
+    "typecheck": "tsc --noEmit",
+    "docs": "cd docs && npm run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0",
+    "eslint": "^9.0.0",
+    "@types/node": "^22.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

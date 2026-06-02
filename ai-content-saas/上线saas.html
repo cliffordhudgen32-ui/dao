@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContentAI - AI 智能内容生成平台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --accent: #06b6d4;
+            --accent-dark: #0891b2;
+            --bg: #0f0f1a;
+            --bg-card: #1a1a2e;
+            --bg-card-hover: #22223a;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --text-bright: #f8fafc;
+            --border: #2d2d44;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gradient-1: linear-gradient(135deg, #6366f1, #06b6d4);
+            --gradient-2: linear-gradient(135deg, #8b5cf6, #ec4899);
+            --gradient-3: linear-gradient(135deg, #06b6d4, #10b981);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: rgba(15, 15, 26, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+        .navbar.scrolled { background: rgba(15, 15, 26, 0.95); }
+        .nav-container {
+            max-width: 1280px; margin: 0 auto;
+            padding: 0 2rem; height: 72px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo {
+            font-size: 1.5rem; font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none;
+            font-size: 0.9rem; font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--text-bright); }
+        .btn {
+            padding: 0.6rem 1.5rem; border-radius: 10px;
+            font-weight: 600; font-size: 0.9rem; cursor: pointer;
+            border: none; transition: all 0.2s;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        .btn-primary {
+            background: var(--gradient-1); color: #fff;
+            box-shadow: 0 4px 15px rgba(99,102,241,0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99,102,241,0.4);
+        }
+        .btn-outline {
+            background: transparent; color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary-light); }
+        .btn-ghost {
+            background: transparent; color: var(--text-muted);
+            border: none; padding: 0.5rem 1rem;
+        }
+        .btn-ghost:hover { color: var(--text-bright); }
+        .btn-lg { padding: 0.85rem 2.2rem; font-size: 1rem; border-radius: 12px; }
+        .btn-sm { padding: 0.4rem 1rem; font-size: 0.8rem; }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh; display: flex; align-items: center;
+            justify-content: center; text-align: center;
+            padding: 8rem 2rem 4rem; position: relative;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; inset: 0; z-index: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99,102,241,0.15), transparent),
+                radial-gradient(ellipse 60% 40% at 80% 50%, rgba(6,182,212,0.08), transparent),
+                radial-gradient(ellipse 60% 40% at 20% 80%, rgba(139,92,246,0.08), transparent);
+        }
+        .hero-content { position: relative; z-index: 1; max-width: 900px; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.4rem 1.2rem; border-radius: 50px;
+            background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2);
+            color: var(--primary-light); font-size: 0.85rem; font-weight: 500;
+            margin-bottom: 2rem;
+        }
+        .hero-badge .dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--success); animation: pulse 2s infinite;
+        }
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 900; line-height: 1.1;
+            margin-bottom: 1.5rem; color: var(--text-bright);
+        }
+        .hero h1 .gradient {
+            background: var(--gradient-1);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 1.25rem; color: var(--text-muted);
+            max-width: 640px; margin: 0 auto 2.5rem;
+        }
+        .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+        .hero-stats {
+            display: flex; gap: 3rem; justify-content: center;
+            margin-top: 4rem; padding-top: 3rem;
+            border-top: 1px solid var(--border);
+        }
+        .stat { text-align: center; }
+        .stat-number {
+            font-size: 2rem; font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+        /* Floating particles */
+        .particles {
+            position: absolute; inset: 0; z-index: 0; overflow: hidden;
+        }
+        .particle {
+            position: absolute; border-radius: 50%;
+            background: var(--primary); opacity: 0.15;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            33% { transform: translateY(-30px) rotate(120deg); }
+            66% { transform: translateY(20px) rotate(240deg); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* ===== SECTIONS ===== */
+        .section {
+            padding: 6rem 2rem; max-width: 1280px; margin: 0 auto;
+        }
+        .section-header {
+            text-align: center; margin-bottom: 4rem;
+        }
+        .section-header h2 {
+            font-size: 2.5rem; font-weight: 800; color: var(--text-bright);
+            margin-bottom: 1rem;
+        }
+        .section-header p {
+            font-size: 1.1rem; color: var(--text-muted); max-width: 600px; margin: 0 auto;
+        }
+
+        /* ===== FEATURES ===== */
+        .features-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        .feature-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 2rem;
+            transition: all 0.3s; cursor: default;
+        }
+        .feature-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(99,102,241,0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .feature-icon {
+            width: 52px; height: 52px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; margin-bottom: 1.25rem;
+        }
+        .feature-icon.blue { background: rgba(99,102,241,0.15); color: var(--primary-light); }
+        .feature-icon.cyan { background: rgba(6,182,212,0.15); color: var(--accent); }
+        .feature-icon.purple { background: rgba(139,92,246,0.15); color: #a78bfa; }
+        .feature-icon.green { background: rgba(16,185,129,0.15); color: var(--success); }
+        .feature-icon.orange { background: rgba(245,158,11,0.15); color: var(--warning); }
+        .feature-icon.pink { background: rgba(236,72,153,0.15); color: #f472b6; }
+        .feature-card h3 {
+            font-size: 1.15rem; font-weight: 700; color: var(--text-bright);
+            margin-bottom: 0.5rem;
+        }
+        .feature-card p { font-size: 0.9rem; color: var(--text-muted); }
+
+        /* ===== CONTENT TYPES ===== */
+        .content-types {
+            display: flex; gap: 1rem; flex-wrap: wrap;
+            justify-content: center; margin-bottom: 3rem;
+        }
+        .type-btn {
+            padding: 0.6rem 1.5rem; border-radius: 50px;
+            background: var(--bg-card); border: 1px solid var(--border);
+            color: var(--text-muted); font-size: 0.9rem; font-weight: 500;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .type-btn:hover, .type-btn.active {
+            background: var(--primary); color: #fff;
+            border-color: var(--primary);
+        }
+
+        /* ===== GENERATOR APP ===== */
+        .generator-section {
+            padding: 4rem 2rem;
+            background: linear-gradient(180deg, var(--bg) 0%, rgba(26,26,46,0.5) 50%, var(--bg) 100%);
+        }
+        .generator-container {
+            max-width: 1100px; margin: 0 auto;
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 2rem; align-items: start;
+        }
+        .gen-panel {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 16px; overflow: hidden;
+        }
+        .gen-panel-header {
+            padding: 1rem 1.5rem; border-bottom: 1px solid var(--border);
+            font-weight: 600; font-size: 0.95rem; color: var(--text-bright);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .gen-panel-body { padding: 1.5rem; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-label {
+            display: block; font-size: 0.85rem; font-weight: 500;
+            color: var(--text-muted); margin-bottom: 0.5rem;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%; padding: 0.75rem 1rem; border-radius: 10px;
+            background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+            color: var(--text-bright); font-size: 0.9rem;
+            font-family: inherit; transition: all 0.2s;
+            outline: none;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+        .form-textarea { resize: vertical; min-height: 120px; }
+        .form-select { cursor: pointer; }
+        .form-select option { background: var(--bg-card); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .slider-group { display: flex; align-items: center; gap: 1rem; }
+        .slider {
+            flex: 1; -webkit-appearance: none; height: 6px;
+            background: var(--border); border-radius: 3px; outline: none;
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 18px; height: 18px;
+            border-radius: 50%; background: var(--primary);
+            cursor: pointer; box-shadow: 0 2px 8px rgba(99,102,241,0.4);
+        }
+        .slider-value {
+            min-width: 36px; text-align: center;
+            font-size: 0.85rem; font-weight: 600; color: var(--primary-light);
+        }
+
+        /* Output panel */
+        .output-area {
+            min-height: 400px; position: relative;
+        }
+        .output-placeholder {
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            height: 400px; color: var(--text-muted);
+        }
+        .output-placeholder .icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+        .output-text {
+            font-size: 0.95rem; line-height: 1.8; color: var(--text);
+            white-space: pre-wrap; min-height: 400px;
+        }
+        .output-actions {
+            display: flex; gap: 0.5rem; padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Typing animation */
+        .typing-cursor {
+            display: inline-block; width: 2px; height: 1.1em;
+            background: var(--primary-light); margin-left: 2px;
+            animation: blink 0.8s infinite; vertical-align: text-bottom;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Loading spinner */
+        .spinner {
+            width: 20px; height: 20px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-top-color: #fff; border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== PRICING ===== */
+        .pricing-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem; max-width: 1000px; margin: 0 auto;
+        }
+        .pricing-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 20px; padding: 2.5rem; position: relative;
+            transition: all 0.3s;
+        }
+        .pricing-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+        .pricing-card.popular {
+            border-color: var(--primary);
+            background: linear-gradient(180deg, rgba(99,102,241,0.08), var(--bg-card));
+        }
+        .popular-badge {
+            position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+            background: var(--gradient-1); color: #fff;
+            padding: 0.3rem 1.2rem; border-radius: 50px;
+            font-size: 0.8rem; font-weight: 600;
+        }
+        .pricing-name {
+            font-size: 1.1rem; font-weight: 600; color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+        .pricing-price {
+            font-size: 3rem; font-weight: 900; color: var(--text-bright);
+            margin-bottom: 0.5rem;
+        }
+        .pricing-price span { font-size: 1rem; font-weight: 400; color: var(--text-muted); }
+        .pricing-desc {
+            font-size: 0.9rem; color: var(--text-muted); margin-bottom: 2rem;
+        }
+        .pricing-features { list-style: none; margin-bottom: 2rem; }
+        .pricing-features li {
+            padding: 0.5rem 0; font-size: 0.9rem; color: var(--text);
+            display: flex; align-items: center; gap: 0.75rem;
+        }
+        .pricing-features .check { color: var(--success); font-weight: bold; }
+        .pricing-card .btn { width: 100%; justify-content: center; }
+
+        /* ===== FAQ ===== */
+        .faq-list { max-width: 700px; margin: 0 auto; }
+        .faq-item {
+            border-bottom: 1px solid var(--border);
+        }
+        .faq-question {
+            width: 100%; background: none; border: none;
+            padding: 1.25rem 0; font-size: 1rem; font-weight: 600;
+            color: var(--text-bright); cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+            font-family: inherit;
+        }
+        .faq-question .arrow {
+            transition: transform 0.3s; color: var(--text-muted);
+        }
+        .faq-item.open .faq-question .arrow { transform: rotate(180deg); }
+        .faq-answer {
+            max-height: 0; overflow: hidden; transition: max-height 0.3s;
+            font-size: 0.9rem; color: var(--text-muted); line-height: 1.7;
+        }
+        .faq-item.open .faq-answer { max-height: 200px; }
+        .faq-answer p { padding-bottom: 1.25rem; }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 4rem 2rem 2rem;
+            max-width: 1280px; margin: 0 auto;
+        }
+        .footer-grid {
+            display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem; margin-bottom: 3rem;
+        }
+        .footer-brand p {
+            font-size: 0.9rem; color: var(--text-muted);
+            margin-top: 0.75rem; max-width: 280px;
+        }
+        .footer-col h4 {
+            font-size: 0.9rem; font-weight: 600; color: var(--text-bright);
+            margin-bottom: 1rem;
+        }
+        .footer-col a {
+            display: block; font-size: 0.85rem; color: var(--text-muted);
+            text-decoration: none; padding: 0.3rem 0; transition: color 0.2s;
+        }
+        .footer-col a:hover { color: var(--text-bright); }
+        .footer-bottom {
+            border-top: 1px solid var(--border);
+            padding-top: 2rem; display: flex;
+            justify-content: space-between; align-items: center;
+            font-size: 0.8rem; color: var(--text-muted);
+        }
+
+        /* ===== PAGE TRANSITIONS ===== */
+        .page { display: none; animation: fadeIn 0.3s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ===== DASHBOARD ===== */
+        .dashboard-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+        }
+        .dashboard-header h2 {
+            font-size: 1.8rem; font-weight: 800; color: var(--text-bright);
+        }
+        .stats-row {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem; margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 1.5rem;
+        }
+        .stat-card .label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+        .stat-card .value { font-size: 1.8rem; font-weight: 800; color: var(--text-bright); }
+        .stat-card .change { font-size: 0.8rem; color: var(--success); margin-top: 0.25rem; }
+        .history-table {
+            width: 100%; background: var(--bg-card);
+            border: 1px solid var(--border); border-radius: 14px;
+            overflow: hidden;
+        }
+        .history-table th, .history-table td {
+            padding: 1rem 1.5rem; text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+        .history-table th {
+            background: rgba(255,255,255,0.02);
+            font-weight: 600; color: var(--text-muted);
+            font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;
+        }
+        .history-table td { color: var(--text); }
+        .history-table tr:last-child td { border-bottom: none; }
+        .history-table tr:hover td { background: rgba(255,255,255,0.02); }
+        .tag {
+            padding: 0.2rem 0.6rem; border-radius: 6px;
+            font-size: 0.75rem; font-weight: 600;
+        }
+        .tag-blue { background: rgba(99,102,241,0.15); color: var(--primary-light); }
+        .tag-green { background: rgba(16,185,129,0.15); color: var(--success); }
+        .tag-orange { background: rgba(245,158,11,0.15); color: var(--warning); }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 2000;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+            display: none; align-items: center; justify-content: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 20px; padding: 2.5rem; max-width: 420px; width: 90%;
+            animation: modalIn 0.3s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal h3 {
+            font-size: 1.5rem; font-weight: 800; color: var(--text-bright);
+            margin-bottom: 0.5rem;
+        }
+        .modal p { color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem; }
+        .modal .form-group { margin-bottom: 1rem; }
+        .modal .btn { width: 100%; justify-content: center; margin-top: 0.5rem; }
+        .modal-footer {
+            text-align: center; margin-top: 1rem;
+            font-size: 0.85rem; color: var(--text-muted);
+        }
+        .modal-footer a { color: var(--primary-light); cursor: pointer; }
+
+        /* ===== TOAST ===== */
+        .toast-container {
+            position: fixed; top: 90px; right: 20px; z-index: 3000;
+            display: flex; flex-direction: column; gap: 0.5rem;
+        }
+        .toast {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1rem 1.5rem;
+            display: flex; align-items: center; gap: 0.75rem;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            font-size: 0.9rem;
+        }
+        .toast.success { border-left: 3px solid var(--success); }
+        .toast.error { border-left: 3px solid var(--danger); }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .generator-container { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .hero-stats { gap: 1.5rem; }
+            .form-row { grid-template-columns: 1fr; }
+            .pricing-grid { grid-template-columns: 1fr; max-width: 400px; }
+        }
+        .mobile-menu-btn {
+            display: none; background: none; border: none;
+            color: var(--text); font-size: 1.5rem; cursor: pointer;
+        }
+
+        /* ===== SCROLL ANIMATIONS ===== */
+        .reveal {
+            opacity: 0; transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <div class="logo" onclick="showPage('home')">ContentAI</div>
+        <div class="nav-links" id="navLinks">
+            <a href="#" onclick="showPage('home')" class="active" data-page="home">首页</a>
+            <a href="#" onclick="showPage('app')" data-page="app">开始创作</a>
+            <a href="#" onclick="showPage('pricing')" data-page="pricing">定价</a>
+            <a href="#" onclick="showPage('dashboard')" data-page="dashboard">工作台</a>
+        </div>
+        <div class="nav-links">
+            <button class="btn btn-ghost" onclick="showModal('login')">登录</button>
+            <button class="btn btn-primary" onclick="showModal('register')">免费开始</button>
+        </div>
+        <button class="mobile-menu-btn" onclick="toggleMobile()">☰</button>
+    </div>
+</nav>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page active" id="page-home">
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="particles" id="particles"></div>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="dot"></span>
+                AI 驱动 · 已生成 100 万+ 篇内容
+            </div>
+            <h1>
+                用 AI 重新定义<br>
+                <span class="gradient">内容创作</span>
+            </h1>
+            <p>
+                一键生成高质量文章、营销文案、社媒内容、邮件模板。
+                支持 30+ 种内容类型，覆盖全场景内容需求。
+            </p>
+            <div class="hero-actions">
+                <button class="btn btn-primary btn-lg" onclick="showPage('app')">
+                    🚀 开始免费创作
+                </button>
+                <button class="btn btn-outline btn-lg" onclick="showPage('pricing')">
+                    查看定价方案
+                </button>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <div class="stat-number">50K+</div>
+                    <div class="stat-label">活跃用户</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">100万+</div>
+                    <div class="stat-label">内容已生成</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">98%</div>
+                    <div class="stat-label">用户满意度</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">30+</div>
+                    <div class="stat-label">内容类型</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section">
+        <div class="section-header">
+            <h2>为什么选择 ContentAI</h2>
+            <p>强大的 AI 能力，简单的工作流程，专业的输出品质</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card reveal">
+                <div class="feature-icon blue">✍️</div>
+                <h3>智能写作</h3>
+                <p>基于先进的大语言模型，理解你的需求，生成自然流畅、逻辑清晰的高质量内容。</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon cyan">⚡</div>
+                <h3>极速生成</h3>
+                <p>平均 10 秒内完成一篇完整内容，效率是人工写作的 50 倍，让你专注于更重要的事。</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon purple">🎯</div>
+                <h3>精准匹配</h3>
+                <p>支持自定义语气、风格、目标受众，确保每一篇内容都精准匹配你的品牌调性。</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon green">🌍</div>
+                <h3>多语言支持</h3>
+                <p>支持中文、英文、日文等 20+ 种语言，轻松触达全球市场。</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon orange">📊</div>
+                <h3>SEO 优化</h3>
+                <p>自动融入关键词、优化标题和元描述，让你的内容在搜索引擎中脱颖而出。</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon pink">🔄</div>
+                <h3>持续迭代</h3>
+                <p>支持对生成内容进行二次优化、改写、扩写、缩写，直到你满意为止。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section">
+        <div class="section-header">
+            <h2>三步开始创作</h2>
+            <p>简单三步，即可获得专业级内容</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card reveal" style="text-align:center">
+                <div style="font-size:3rem; margin-bottom:1rem;">1️⃣</div>
+                <h3>选择内容类型</h3>
+                <p>从 30+ 种内容模板中选择：文章、广告文案、社媒帖子、邮件、视频脚本等。</p>
+            </div>
+            <div class="feature-card reveal" style="text-align:center">
+                <div style="font-size:3rem; margin-bottom:1rem;">2️⃣</div>
+                <h3>输入你的需求</h3>
+                <p>描述你的主题、关键词、目标受众和期望风格，AI 会深度理解你的意图。</p>
+            </div>
+            <div class="feature-card reveal" style="text-align:center">
+                <div style="font-size:3rem; margin-bottom:1rem;">3️⃣</div>
+                <h3>获取专业内容</h3>
+                <p>10 秒内获得高质量内容，可以复制、编辑、导出，或让 AI 进一步优化。</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ===== APP PAGE ===== -->
+<div class="page" id="page-app">
+    <section class="generator-section" style="padding-top: 100px; min-height: 100vh;">
+        <div class="section-header">
+            <h2>AI 内容生成器</h2>
+            <p>选择内容类型，描述你的需求，让 AI 为你创作</p>
+        </div>
+
+        <div class="content-types">
+            <button class="type-btn active" onclick="selectType(this, 'blog')">📝 博客文章</button>
+            <button class="type-btn" onclick="selectType(this, 'social')">📱 社媒文案</button>
+            <button class="type-btn" onclick="selectType(this, 'ad')">📢 广告文案</button>
+            <button class="type-btn" onclick="selectType(this, 'email')">📧 营销邮件</button>
+            <button class="type-btn" onclick="selectType(this, 'product')">🛍️ 产品描述</button>
+            <button class="type-btn" onclick="selectType(this, 'video')">🎬 视频脚本</button>
+            <button class="type-btn" onclick="selectType(this, 'seo')">🔍 SEO 文章</button>
+            <button class="type-btn" onclick="selectType(this, 'xiaohongshu')">📕 小红书</button>
+        </div>
+
+        <div class="generator-container">
+            <!-- Input Panel -->
+            <div class="gen-panel">
+                <div class="gen-panel-header">
+                    ✏️ 创作设置
+                </div>
+                <div class="gen-panel-body">
+                    <div class="form-group">
+                        <label class="form-label">内容主题 *</label>
+                        <input type="text" class="form-input" id="topicInput"
+                               placeholder="例如：如何用 AI 提升工作效率">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">关键词（可选，用逗号分隔）</label>
+                        <input type="text" class="form-input" id="keywordsInput"
+                               placeholder="例如：AI工具, 效率提升, 自动化">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">目标受众</label>
+                        <input type="text" class="form-input" id="audienceInput"
+                               placeholder="例如：互联网从业者、创业者">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">语言</label>
+                            <select class="form-select" id="langSelect">
+                                <option value="zh">中文</option>
+                                <option value="en">English</option>
+                                <option value="ja">日本語</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">语气风格</label>
+                            <select class="form-select" id="toneSelect">
+                                <option value="professional">专业严谨</option>
+                                <option value="casual">轻松随意</option>
+                                <option value="friendly">友好亲切</option>
+                                <option value="humorous">幽默风趣</option>
+                                <option value="formal">正式商务</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">内容长度</label>
+                        <div class="slider-group">
+                            <input type="range" class="slider" id="lengthSlider" min="200" max="3000" value="800" step="100">
+                            <span class="slider-value" id="lengthValue">800字</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">额外说明（可选）</label>
+                        <textarea class="form-textarea" id="extraInput"
+                                  placeholder="任何特殊要求，例如：需要包含数据统计、要有具体案例..."></textarea>
+                    </div>
+                    <button class="btn btn-primary btn-lg" style="width:100%; justify-content:center;" onclick="generateContent()" id="generateBtn">
+                        🚀 开始生成
+                    </button>
+                </div>
+            </div>
+
+            <!-- Output Panel -->
+            <div class="gen-panel">
+                <div class="gen-panel-header">
+                    📄 生成结果
+                    <span style="margin-left:auto; font-size:0.8rem; color:var(--text-muted)" id="wordCount"></span>
+                </div>
+                <div class="output-area" id="outputArea">
+                    <div class="output-placeholder" id="outputPlaceholder">
+                        <div class="icon">✨</div>
+                        <p>填写左侧信息后点击「开始生成」</p>
+                        <p style="font-size:0.8rem; margin-top:0.5rem;">AI 将在数秒内为你创作内容</p>
+                    </div>
+                    <div class="output-text" id="outputText" style="display:none"></div>
+                </div>
+                <div class="output-actions" id="outputActions" style="display:none">
+                    <button class="btn btn-sm btn-outline" onclick="copyOutput()">📋 复制</button>
+                    <button class="btn btn-sm btn-outline" onclick="regenerate()">🔄 重新生成</button>
+                    <button class="btn btn-sm btn-outline" onclick="optimizeOutput('expand')">📖 扩写</button>
+                    <button class="btn btn-sm btn-outline" onclick="optimizeOutput('shorten')">📝 缩写</button>
+                    <button class="btn btn-sm btn-outline" onclick="saveToHistory()">💾 保存</button>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ===== PRICING PAGE ===== -->
+<div class="page" id="page-pricing">
+    <section class="section" style="padding-top: 120px;">
+        <div class="section-header">
+            <h2>简单透明的定价</h2>
+            <p>选择适合你的方案，随时升级或降级</p>
+        </div>
+        <div class="pricing-grid">
+            <div class="pricing-card reveal">
+                <div class="pricing-name">免费版</div>
+                <div class="pricing-price">¥0 <span>/月</span></div>
+                <div class="pricing-desc">适合个人体验和轻度使用</div>
+                <ul class="pricing-features">
+                    <li><span class="check">✓</span> 每日 5 次生成</li>
+                    <li><span class="check">✓</span> 基础内容类型</li>
+                    <li><span class="check">✓</span> 中文支持</li>
+                    <li><span class="check">✓</span> 最长 500 字</li>
+                </ul>
+                <button class="btn btn-outline btn-lg" onclick="showModal('register')">免费开始</button>
+            </div>
+            <div class="pricing-card popular reveal">
+                <div class="popular-badge">🔥 最受欢迎</div>
+                <div class="pricing-name">专业版</div>
+                <div class="pricing-price">¥99 <span>/月</span></div>
+                <div class="pricing-desc">适合内容创作者和营销人员</div>
+                <ul class="pricing-features">
+                    <li><span class="check">✓</span> 每月 500 次生成</li>
+                    <li><span class="check">✓</span> 全部 30+ 内容类型</li>
+                    <li><span class="check">✓</span> 20+ 语言支持</li>
+                    <li><span class="check">✓</span> 最长 3000 字</li>
+                    <li><span class="check">✓</span> SEO 优化建议</li>
+                    <li><span class="check">✓</span> 优先客服支持</li>
+                </ul>
+                <button class="btn btn-primary btn-lg" onclick="showModal('register')">立即订阅</button>
+            </div>
+            <div class="pricing-card reveal">
+                <div class="pricing-name">企业版</div>
+                <div class="pricing-price">¥499 <span>/月</span></div>
+                <div class="pricing-desc">适合团队和企业级使用</div>
+                <ul class="pricing-features">
+                    <li><span class="check">✓</span> 无限生成次数</li>
+                    <li><span class="check">✓</span> 全部高级功能</li>
+                    <li><span class="check">✓</span> API 接口调用</li>
+                    <li><span class="check">✓</span> 团队协作（5人）</li>
+                    <li><span class="check">✓</span> 自定义模板</li>
+                    <li><span class="check">✓</span> 专属客户经理</li>
+                </ul>
+                <button class="btn btn-outline btn-lg" onclick="showModal('register')">联系我们</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section">
+        <div class="section-header">
+            <h2>常见问题</h2>
+        </div>
+        <div class="faq-list">
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    生成的内容有版权问题吗？
+                    <span class="arrow">▼</span>
+                </button>
+                <div class="faq-answer"><p>不会。AI 生成的内容完全归你所有，可以自由用于商业用途。我们的模型不会复制现有作品，而是基于理解进行原创创作。</p></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    可以退款吗？
+                    <span class="arrow">▼</span>
+                </button>
+                <div class="faq-answer"><p>当然。我们提供 7 天无理由退款保证。如果你对服务不满意，联系客服即可获得全额退款。</p></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    支持哪些支付方式？
+                    <span class="arrow">▼</span>
+                </button>
+                <div class="faq-answer"><p>支持支付宝、微信支付、银行卡、信用卡等主流支付方式。企业用户支持对公转账。</p></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    内容质量如何保证？
+                    <span class="arrow">▼</span>
+                </button>
+                <div class="faq-answer"><p>我们使用最新的大语言模型，并针对中文内容进行了深度优化。你可以多次生成、反复调整，直到满意为止。专业版和企业版还支持高级优化功能。</p></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ===== DASHBOARD PAGE ===== -->
+<div class="page" id="page-dashboard">
+    <section class="section" style="padding-top: 120px;">
+        <div class="dashboard-header">
+            <h2>我的工作台</h2>
+            <button class="btn btn-primary" onclick="showPage('app')">+ 新建内容</button>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="label">本月生成</div>
+                <div class="value" id="monthlyCount">0</div>
+                <div class="change">篇内容</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">总字数</div>
+                <div class="value" id="totalWords">0</div>
+                <div class="change">字</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">剩余配额</div>
+                <div class="value">500</div>
+                <div class="change">次/月</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">当前方案</div>
+                <div class="value" style="font-size:1.2rem">免费版</div>
+                <div class="change" style="color:var(--primary-light); cursor:pointer" onclick="showPage('pricing')">升级 →</div>
+            </div>
+        </div>
+
+        <h3 style="font-size:1.2rem; font-weight:700; color:var(--text-bright); margin-bottom:1rem;">历史记录</h3>
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>内容类型</th>
+                    <th>主题</th>
+                    <th>字数</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="historyBody">
+                <tr>
+                    <td colspan="5" style="text-align:center; color:var(--text-muted); padding:3rem;">
+                        暂无记录，去「开始创作」生成你的第一篇内容吧 ✨
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<!-- ===== LOGIN MODAL ===== -->
+<div class="modal-overlay" id="modal-login">
+    <div class="modal">
+        <h3>欢迎回来</h3>
+        <p>登录你的 ContentAI 账号</p>
+        <div class="form-group">
+            <label class="form-label">邮箱</label>
+            <input type="email" class="form-input" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+            <label class="form-label">密码</label>
+            <input type="password" class="form-input" placeholder="输入密码">
+        </div>
+        <button class="btn btn-primary btn-lg" onclick="handleLogin()">登录</button>
+        <div class="modal-footer">
+            还没有账号？<a onclick="switchModal('register')">免费注册</a>
+        </div>
+    </div>
+</div>
+
+<!-- ===== REGISTER MODAL ===== -->
+<div class="modal-overlay" id="modal-register">
+    <div class="modal">
+        <h3>开始免费使用</h3>
+        <p>创建账号即可体验 AI 内容生成</p>
+        <div class="form-group">
+            <label class="form-label">昵称</label>
+            <input type="text" class="form-input" placeholder="你的昵称">
+        </div>
+        <div class="form-group">
+            <label class="form-label">邮箱</label>
+            <input type="email" class="form-input" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+            <label class="form-label">密码</label>
+            <input type="password" class="form-input" placeholder="至少 8 位字符">
+        </div>
+        <button class="btn btn-primary btn-lg" onclick="handleRegister()">创建账号</button>
+        <div class="modal-footer">
+            已有账号？<a onclick="switchModal('login')">去登录</a>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-grid">
+        <div class="footer-brand">
+            <div class="logo">ContentAI</div>
+            <p>AI 驱动的智能内容生成平台，让创作更高效、更专业。</p>
+        </div>
+        <div class="footer-col">
+            <h4>产品</h4>
+            <a href="#">功能介绍</a>
+            <a href="#">定价方案</a>
+            <a href="#">API 文档</a>
+            <a href="#">更新日志</a>
+        </div>
+        <div class="footer-col">
+            <h4>支持</h4>
+            <a href="#">帮助中心</a>
+            <a href="#">联系我们</a>
+            <a href="#">反馈建议</a>
+            <a href="#">状态页面</a>
+        </div>
+        <div class="footer-col">
+            <h4>法律</h4>
+            <a href="#">服务条款</a>
+            <a href="#">隐私政策</a>
+            <a href="#">Cookie 政策</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; 2026 ContentAI. All rights reserved.</span>
+        <span>Made with ❤️ by AI</span>
+    </div>
+</footer>
+
+<script>
+// ===== NAVIGATION =====
+function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelectorAll('.nav-links a[data-page]').forEach(a => {
+        a.classList.toggle('active', a.dataset.page === page);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== MODALS =====
+function showModal(name) {
+    document.getElementById('modal-' + name).classList.add('show');
+}
+function hideModals() {
+    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('show'));
+}
+function switchModal(name) {
+    hideModals();
+    setTimeout(() => showModal(name), 100);
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) hideModals(); });
+});
+
+// ===== AUTH =====
+function handleLogin() {
+    hideModals();
+    showToast('登录成功！欢迎回来', 'success');
+}
+function handleRegister() {
+    hideModals();
+    showToast('注册成功！开始你的创作之旅', 'success');
+    showPage('app');
+}
+
+// ===== TOAST =====
+function showToast(msg, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.innerHTML = `<span>${type === 'success' ? '✅' : '❌'}</span><span>${msg}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+// ===== CONTENT GENERATOR =====
+let currentType = 'blog';
+const typeNames = {
+    blog: '博客文章', social: '社媒文案', ad: '广告文案',
+    email: '营销邮件', product: '产品描述', video: '视频脚本',
+    seo: 'SEO文章', xiaohongshu: '小红书'
+};
+
+function selectType(btn, type) {
+    document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentType = type;
+}
+
+// Slider
+const slider = document.getElementById('lengthSlider');
+const sliderVal = document.getElementById('lengthValue');
+slider.addEventListener('input', () => { sliderVal.textContent = slider.value + '字'; });
+
+// AI Content Templates (simulated)
+const contentTemplates = {
+    blog: (topic, keywords, audience, tone, lang) => {
+        const titles = {
+            professional: `${topic}：深度解析与实践指南`,
+            casual: `聊聊${topic}这件事`,
+            friendly: `关于${topic}，你可能不知道的几件事`,
+            humorous: `${topic}？没你想的那么难！`,
+            formal: `论${topic}的核心要素与发展前景`
+        };
+        return `${titles[tone] || titles.professional}
+
+在当今快速变化的时代，${topic}已经成为不可忽视的重要议题。无论你是${audience || '从业者'}还是对此感兴趣的普通人，理解${topic}的核心逻辑都将为你带来巨大的价值。
+
+## 为什么${topic}如此重要？
+
+近年来，随着技术的飞速发展和社会的持续变革，${topic}领域正在经历前所未有的转型。根据最新数据显示，相关市场规模在过去三年中增长了 237%，预计到 2028 年将达到新的高度。
+
+${keywords ? `其中，${keywords}是最受关注的几个方向。` : ''}
+
+## 核心要点解析
+
+### 1. 基础认知
+首先，我们需要建立对${topic}的正确认知。很多人存在误解，认为这只是表面的变化，但实际上它涉及更深层次的结构性转变。
+
+### 2. 实践方法
+在实际操作层面，我们建议采取以下策略：
+- **渐进式推进**：不要试图一步到位，而是通过小步快跑的方式持续迭代
+- **数据驱动决策**：用数据说话，避免凭直觉做判断
+- **持续学习**：保持对最新趋势的关注，不断更新自己的知识体系
+
+### 3. 常见误区
+在探索${topic}的过程中，以下误区需要特别注意：
+- 过度追求完美而错失时机
+- 忽视基础工作的重要性
+- 盲目跟风而不思考自身情况
+
+## 未来展望
+
+展望未来，${topic}将呈现以下趋势：
+
+1. **智能化程度持续提升** — AI 和自动化将深度融入各个环节
+2. **个性化需求更加突出** — 千篇一律的方案将被淘汰
+3. **跨领域融合加速** — 学科边界将变得越来越模糊
+
+## 结语
+
+${topic}不是一个短期热点，而是长期趋势。尽早理解并行动起来，你就能在这个领域占据先机。希望本文能为你提供有价值的参考和启发。
+
+---
+
+*本文由 ContentAI 智能生成，如需了解更多请访问我们的平台。*`;
+    },
+
+    social: (topic, keywords, audience, tone) => {
+        const posts = [
+            `🔥 ${topic}，你真的了解吗？
+
+最近深入研究了这个领域，发现很多人其实都踩过同样的坑。今天分享 3 个关键认知：
+
+1️⃣ 不是越复杂越好，简单往往更有效
+2️⃣ 数据比直觉更可靠
+3️⃣ 持续迭代胜过完美计划
+
+${keywords ? `#${keywords.split(',')[0].trim()} ` : ''}#干货分享 #成长笔记
+
+💬 你觉得呢？评论区聊聊~`,
+
+            `💡 关于${topic}，说几个大实话：
+
+做了这么久，总结出来最重要的一点就是——
+别想太多，先做起来。
+
+很多人卡在"准备阶段"迟迟不动手，结果机会就这么溜走了。
+
+记住：完成 > 完美 ✨
+
+转发给需要的朋友 ❤️`,
+
+            `📊 ${topic}的最新趋势，一图看懂 ↓
+
+✅ 核心要点：
+• 市场规模持续扩大
+• 技术门槛逐步降低
+• 应用场景不断丰富
+
+${audience ? `特别推荐给${audience}关注！` : ''}
+
+收藏 = 学会？不，行动 = 学会 💪`
+        ];
+        return posts[Math.floor(Math.random() * posts.length)];
+    },
+
+    ad: (topic, keywords, audience, tone) => `还在为${topic}而烦恼？
+
+我们懂你的痛点。
+
+🎯 ContentAI — 让${topic}变得简单
+
+✅ 10 秒生成专业内容
+✅ 30+ 种内容类型全覆盖
+✅ 支持中英日等 20+ 种语言
+✅ 已有 50,000+ 用户信赖
+
+${audience ? `专为${audience}打造，` : ''}精准解决你的每一个需求。
+
+🔥 限时优惠：新用户注册即送 100 次免费生成！
+
+👉 立即体验，开启高效创作之旅
+
+#${topic} #AI创作 #效率工具`,
+
+    email: (topic, keywords, audience, tone) => `主题：关于${topic}，这封邮件可能会改变你的想法
+
+Hi，
+
+你好！我是 ContentAI 团队。
+
+今天想和你聊聊${topic}这个话题。
+
+我们注意到，很多${audience || '用户'}在日常工作中都会遇到内容创作的瓶颈——花了大量时间，却得不到满意的结果。
+
+这就是我们创建 ContentAI 的原因。
+
+📊 看看这些数据：
+• 使用 ContentAI 后，内容创作效率提升 50 倍
+• 98% 的用户表示生成质量超出预期
+• 平均每月为用户节省 40+ 小时
+
+${keywords ? `我们特别针对${keywords}等场景进行了优化。` : ''}
+
+🎁 专属福利：
+现在注册，即可获得 100 次免费生成额度，无需绑定信用卡。
+
+[立即免费体验 →]
+
+有任何问题，随时回复这封邮件，我们会第一时间回复你。
+
+祝好，
+ContentAI 团队
+
+P.S. 这个福利仅限本周有效，不要错过哦！`,
+
+    product: (topic, keywords, audience, tone) => `【${topic}】
+
+✨ 产品亮点
+${topic}，专为追求卓越的你而生。采用先进技术打造，从细节到整体都精益求精。
+
+🎯 核心功能
+• 智能化设计，操作简单直觉
+• 高性能表现，效率提升显著
+• 人性化交互，使用体验极佳
+
+👥 适合谁？
+${audience || '适合所有追求品质和效率的用户'}。无论你是新手还是专业人士，都能轻松上手。
+
+💡 为什么选择我们？
+${keywords ? `在${keywords}等方面，` : ''}我们始终坚持品质第一，每一个功能都经过反复打磨和用户验证。
+
+🔥 立即体验，感受不一样的品质。
+
+━━━━━━━━━━
+⭐⭐⭐⭐⭐ 用户好评率 98%
+━━━━━━━━━━`,
+
+    video: (topic, keywords, audience, tone) => `【视频脚本】${topic}
+
+━━━ 开场 (0:00-0:15) ━━━
+
+[画面：快速剪辑的精彩片段]
+旁白：你知道吗？关于${topic}，90%的人都理解错了。
+
+[画面：主播出镜]
+主播：大家好！今天我们来聊聊${topic}。如果你${audience ? '是' + audience : '也对这个话题感兴趣'}，这期视频一定要看完。
+
+━━━ 正片 (0:15-3:00) ━━━
+
+[画面：图文展示]
+主播：首先，让我们看看最基本的概念...
+
+[字幕：要点一：基础认知]
+
+[画面：数据图表]
+主播：根据最新数据，${topic}领域正在经历重大变革。${keywords ? '特别是在' + keywords + '方面，' : ''}变化尤为显著。
+
+[字幕：要点二：核心方法]
+
+主播：那么具体该怎么做呢？我总结了三个关键步骤...
+
+[字幕：要点三：避坑指南]
+
+主播：最后，有几个常见的坑，大家一定要注意避开...
+
+━━━ 结尾 (3:00-3:30) ━━━
+
+[画面：主播总结]
+主播：好了，以上就是今天关于${topic}的分享。觉得有帮助的话，别忘了点赞、收藏、转发三连！
+
+[画面：订阅引导]
+主播：关注我，获取更多干货内容。我们下期再见！
+
+━━━ END ━━━`,
+
+    seo: (topic, keywords, audience, tone) => `${topic}：2026 年最全指南 | 从入门到精通
+
+<meta description: "深入了解${topic}的核心要点、实践方法和最新趋势。本指南涵盖${keywords || '所有关键知识点'}，适合${audience || '所有读者'}阅读。">
+
+# ${topic}：2026 年完整指南
+
+> 本文是关于${topic}的全面解析，涵盖基础概念、实践方法、工具推荐和未来趋势。无论你是初学者还是资深从业者，都能从中获得有价值的 insights。
+
+## 目录
+1. 什么是${topic}？
+2. 为什么${topic}在 2026 年如此重要？
+3. ${topic}的核心要素
+4. 实践指南：如何开始
+5. 常见问题解答
+6. 未来趋势预测
+
+## 1. 什么是${topic}？
+
+${topic}是指...（此处展开核心概念解释）
+
+关键词密度建议：
+- 主关键词 "${topic}" 出现 8-12 次
+- ${keywords ? '长尾关键词 "' + keywords + '" 各出现 3-5 次' : '相关长尾词自然分布'}
+
+## 2. 为什么${topic}在 2026 年如此重要？
+
+根据行业报告，${topic}相关市场正在以年均 35% 的速度增长...
+
+## 3. ${topic}的核心要素
+
+### 3.1 基础层面
+### 3.2 进阶技巧
+### 3.3 高级策略
+
+## 4. 实践指南
+
+${audience ? `作为${audience}，` : ''}你可以按以下步骤开始：
+
+Step 1: ...
+Step 2: ...
+Step 3: ...
+
+## 5. 常见问题
+
+**Q: ${topic}难学吗？**
+A: ...
+
+**Q: 需要什么基础？**
+A: ...
+
+## 6. 未来趋势
+
+预计在未来 3-5 年，${topic}将呈现以下发展趋势...
+
+---
+
+*最后更新：2026 年 5 月 | 阅读时间：约 8 分钟*`,
+
+    xiaohongshu: (topic, keywords, audience, tone) => `📕 ${topic} | 看完这篇你就全懂了！
+
+姐妹们！！！关于${topic}我终于搞明白了 🎉
+
+之前一直踩坑，今天把所有经验都分享给你们 💕
+
+━━━━━━━━━━
+
+✅ 第一点：xxxxxx
+（这里放最关键的一个知识点）
+
+✅ 第二点：xxxxxx
+（配合实际案例说明）
+
+✅ 第三点：xxxxxx
+（最容易被忽略的细节）
+
+━━━━━━━━━━
+
+💡 我的真实体验：
+
+用了一个月，效果真的绝了！
+${audience ? `特别适合${audience}，` : ''}真心推荐大家试试 🙌
+
+⚠️ 避坑提醒：
+千万不要 xxx！我之前就踩过这个坑 😭
+
+━━━━━━━━━━
+
+📌 收藏这篇 = 学会？不不不
+行动起来才是王道！💪
+
+有问题评论区问我，看到都会回 ❤️
+
+#${topic} #干货分享 #经验分享 ${keywords ? keywords.split(',').map(k => '#' + k.trim()).join(' ') : ''}`
+};
+
+let isGenerating = false;
+let currentOutput = '';
+
+async function generateContent() {
+    const topic = document.getElementById('topicInput').value.trim();
+    if (!topic) { showToast('请输入内容主题', 'error'); return; }
+
+    const keywords = document.getElementById('keywordsInput').value.trim();
+    const audience = document.getElementById('audienceInput').value.trim();
+    const tone = document.getElementById('toneSelect').value;
+    const lang = document.getElementById('langSelect').value;
+    const length = parseInt(document.getElementById('lengthSlider').value);
+    const extra = document.getElementById('extraInput').value.trim();
+
+    const btn = document.getElementById('generateBtn');
+    const placeholder = document.getElementById('outputPlaceholder');
+    const outputText = document.getElementById('outputText');
+    const actions = document.getElementById('outputActions');
+    const wordCount = document.getElementById('wordCount');
+
+    if (isGenerating) return;
+    isGenerating = true;
+    btn.innerHTML = '<div class="spinner"></div> 生成中...';
+    btn.disabled = true;
+
+    placeholder.style.display = 'none';
+    outputText.style.display = 'block';
+    actions.style.display = 'none';
+    outputText.innerHTML = '';
+
+    // Get template
+    const generator = contentTemplates[currentType] || contentTemplates.blog;
+    const fullText = generator(topic, keywords, audience, tone, lang);
+
+    // Typing effect
+    currentOutput = '';
+    const chars = fullText.split('');
+    let i = 0;
+    const speed = Math.max(5, 30 - Math.floor(length / 100));
+
+    function typeChar() {
+        if (i < chars.length) {
+            currentOutput += chars[i];
+            outputText.innerHTML = currentOutput + '<span class="typing-cursor"></span>';
+            outputText.scrollTop = outputText.scrollHeight;
+            i++;
+            setTimeout(typeChar, speed);
+        } else {
+            outputText.innerHTML = currentOutput;
+            isGenerating = false;
+            btn.innerHTML = '🚀 开始生成';
+            btn.disabled = false;
+            actions.style.display = 'flex';
+            wordCount.textContent = currentOutput.length + ' 字';
+            showToast('内容生成完成！');
+        }
+    }
+    typeChar();
+}
+
+function copyOutput() {
+    navigator.clipboard.writeText(currentOutput).then(() => {
+        showToast('已复制到剪贴板');
+    });
+}
+
+function regenerate() {
+    generateContent();
+}
+
+function optimizeOutput(action) {
+    if (!currentOutput) return;
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner" style="width:14px;height:14px"></div>';
+
+    setTimeout(() => {
+        if (action === 'expand') {
+            currentOutput += '\n\n## 延伸阅读\n\n关于这个话题，还有更多值得探讨的角度...\n\n在实际应用中，我们建议结合自身情况进行调整和优化。每个人的情况不同，没有放之四海而皆准的方案。关键是找到适合自己的方法，并在实践中不断迭代。\n\n记住：最好的学习方式就是动手去做。';
+        } else {
+            const lines = currentOutput.split('\n');
+            currentOutput = lines.slice(0, Math.ceil(lines.length * 0.6)).join('\n') + '\n\n...(已精简)';
+        }
+        document.getElementById('outputText').innerHTML = currentOutput;
+        document.getElementById('wordCount').textContent = currentOutput.length + ' 字';
+        btn.disabled = false;
+        btn.innerHTML = action === 'expand' ? '📖 扩写' : '📝 缩写';
+        showToast(action === 'expand' ? '已扩写' : '已精简');
+    }, 1000);
+}
+
+// ===== HISTORY =====
+let history = JSON.parse(localStorage.getItem('contentai_history') || '[]');
+
+function saveToHistory() {
+    if (!currentOutput) return;
+    const topic = document.getElementById('topicInput').value.trim();
+    history.unshift({
+        type: currentType,
+        topic: topic || '未命名',
+        words: currentOutput.length,
+        time: new Date().toLocaleString('zh-CN'),
+        content: currentOutput
+    });
+    if (history.length > 50) history = history.slice(0, 50);
+    localStorage.setItem('contentai_history', JSON.stringify(history));
+    updateDashboard();
+    showToast('已保存到历史记录');
+}
+
+function updateDashboard() {
+    const body = document.getElementById('historyBody');
+    document.getElementById('monthlyCount').textContent = history.length;
+    document.getElementById('totalWords').textContent = history.reduce((s, h) => s + h.words, 0).toLocaleString();
+
+    if (history.length === 0) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:3rem;">暂无记录</td></tr>';
+        return;
+    }
+    body.innerHTML = history.slice(0, 20).map((h, i) => `
+        <tr>
+            <td><span class="tag tag-blue">${typeNames[h.type] || h.type}</span></td>
+            <td>${h.topic}</td>
+            <td>${h.words} 字</td>
+            <td>${h.time}</td>
+            <td>
+                <button class="btn btn-sm btn-ghost" onclick="viewHistory(${i})">查看</button>
+                <button class="btn btn-sm btn-ghost" onclick="deleteHistory(${i})" style="color:var(--danger)">删除</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function viewHistory(index) {
+    const item = history[index];
+    if (!item) return;
+    currentOutput = item.content;
+    showPage('app');
+    document.getElementById('topicInput').value = item.topic;
+    document.getElementById('outputPlaceholder').style.display = 'none';
+    document.getElementById('outputText').style.display = 'block';
+    document.getElementById('outputText').innerHTML = currentOutput;
+    document.getElementById('outputActions').style.display = 'flex';
+    document.getElementById('wordCount').textContent = item.words + ' 字';
+    selectType(document.querySelector(`.type-btn`), item.type);
+}
+
+function deleteHistory(index) {
+    history.splice(index, 1);
+    localStorage.setItem('contentai_history', JSON.stringify(history));
+    updateDashboard();
+    showToast('已删除');
+}
+
+// ===== FAQ =====
+function toggleFaq(btn) {
+    btn.parentElement.classList.toggle('open');
+}
+
+// ===== SCROLL ANIMATIONS =====
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ===== NAVBAR SCROLL =====
+window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ===== PARTICLES =====
+function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 6 + 2;
+        p.style.cssText = `
+            width: ${size}px; height: ${size}px;
+            left: ${Math.random() * 100}%; top: ${Math.random() * 100}%;
+            animation-delay: ${Math.random() * 10}s;
+            animation-duration: ${10 + Math.random() * 20}s;
+        `;
+        container.appendChild(p);
+    }
+}
+createParticles();
+
+// ===== INIT =====
+updateDashboard();
+</script>
+</body>
+</html>

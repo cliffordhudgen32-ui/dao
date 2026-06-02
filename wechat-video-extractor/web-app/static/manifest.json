@@ -1,0 +1,24 @@
+{
+    "name": "视频号下载工具",
+    "short_name": "视频号下载",
+    "description": "微信视频号视频下载工具 - 一键解析下载视频",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#f7f8fa",
+    "theme_color": "#07c160",
+    "orientation": "portrait",
+    "icons": [
+        {
+            "src": "/static/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/static/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}
